@@ -1,0 +1,101 @@
+# quality-review
+
+Code review that looks past bugs. Claude Code's built-in reviews find
+correctness bugs (`/code-review`), exploitable vulnerabilities
+(`/security-review`) and local cleanups (`/simplify`). They don't ask whether
+a change is worth what it costs, whether it fits the design, or whether the
+people who use it will find it intuitive. This skill asks those questions.
+
+The reviews are advisory. Most of what they find is a trade-off, so they set
+out the costs and options and leave the decision to you.
+
+## Correctness and security aren't included
+
+This skill doesn't look for bugs or vulnerabilities. Other tools do that
+better, so run them alongside it:
+
+| Stage | Correctness | Security |
+|---|---|---|
+| `plan` | — | `/claude-security:threat-model` creates or updates the repository's threat model, so a plan can be checked against it. Needs the `claude-security` plugin. |
+| `change` | `/code-review` (built in) | `/security-review` (built in) |
+| `audit` | No whole-repository bug review exists. The tests lens's mutation spot-checks show where bugs would go unnoticed. | `/claude-security:claude-security` scans the whole repository or part of it. Needs the `claude-security` plugin. |
+
+`/code-review` and `/security-review` come with Claude Code. The `claude-security`
+plugin is installed separately:
+
+```
+/plugin install claude-security@claude-plugins-official
+/reload-plugins
+```
+
+For security checks while you write code, the `security-guidance` plugin adds
+hooks that check edits, each finished turn and each commit.
+
+When you run `all`, or name `security` or `correctness`, the skill also runs
+the matching companion reviews: `/code-review` and `/security-review` for a
+change, and a `claude-security` scan for an audit. It says up front what it
+will run. It asks only in one case: an audit that needs the `claude-security`
+plugin when the plugin isn't installed. Then it asks whether to stop so you
+can install it, or to continue without security.
+
+Anything left uncovered is named in the report's "Not reviewed" section, with
+the tool to run.
+
+## Usage
+
+```
+/quality-review <lens|all> [plan|change|audit] [target]
+```
+
+```
+/quality-review complexity plan docs/plans/export-formats.md
+/quality-review all change 142
+/quality-review human-interface audit
+/quality-review all audit src/cli
+```
+
+| Stage | Reviews | Use it |
+|---|---|---|
+| `plan` | A plan, design or issue | Before writing code, when alternatives cost the least |
+| `change` | A diff, branch or PR | Before merging |
+| `audit` | Existing code | To see the cost already being paid, and to draft a charter |
+
+If the stage is left out, it's inferred from the target.
+
+To install, link this directory into your skills folder:
+
+```
+ln -s ~/source/skills/quality-review ~/.claude/skills/quality-review
+```
+
+## How it fits together
+
+- **Lenses** (`references/lenses/`): each lens is one aspect of quality. A lens
+  file defines what to ask at each stage, how to gather evidence, and what it
+  leaves to other reviews. The same file applies at every stage, so a concern
+  raised while planning is checked again in the PR.
+- **Charter** (`references/charter-template.md`): a per-project `REVIEW.md`
+  that tells the lenses what matters for that project: its users, its
+  priorities and the decisions already made. An audit drafts one if the
+  project has none.
+- **Findings** (`references/findings.md`): one report format for every lens.
+  It sorts findings into Defects, Decisions and Improvements.
+
+## Lenses
+
+| Lens | Status |
+|---|---|
+| [Complexity](references/lenses/complexity.md) | Whether a change is worth what it adds, and cheaper options |
+| [Architecture](references/lenses/architecture.md) | Fit with the design, and when the design should change |
+| [Human interface](references/lenses/human-interface.md) | Every surface people touch: UI, CLI, APIs, config, messages |
+| [Tests](references/lenses/tests.md) | Coverage of risk, test quality, flakiness, pyramid shape, suite speed |
+| [Performance](references/lenses/performance.md) | The performance that matters for this project, weighed against complexity |
+| [Documentation](references/lenses/documentation.md) | Docs and code comments: audience, grounding, present state, voice |
+| [Operability](references/lenses/operability.md) | Reliability, observability, compatibility, dependencies |
+| Correctness | `/code-review` |
+| Security | `/security-review` for changes, the `claude-security` plugin for audits |
+
+All lenses are drafts until they've been tried on real projects.
+
+To add a lens, create `references/lenses/<name>.md` with the same sections as
+the existing ones. The skill finds it by file name.
