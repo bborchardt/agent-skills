@@ -167,6 +167,10 @@ separately.
   - Review only the new commits. Code they don't touch isn't reviewed again,
     even if an earlier round could have caught something in it. That's what
     lets reviews converge.
+  - `/code-review` can't take a range of commits, so it reviews the whole
+    PR. Keep its findings on the new commits. Of the rest, keep only
+    `important` ones, with origin `missed earlier`. Drop the others, and
+    count them in one line under "Companion reviews".
   - Give every finding an `origin` (see `references/findings.md`).
 - **audit**: the whole repository, or the named directory. Map it first:
   layout, entry points, main modules, and the surfaces people use. Then follow
@@ -323,7 +327,7 @@ to its own verifier subagent with the finding and the files it cites.
    follow-up can start from there. Keep it
    readable: lead with the summary, give each finding just enough evidence to
    stand on its own, and point to code as `file:line`. Keep decision options
-   numbered 1, 2, 3 as the lenses give them, with 1 as proposed, and put a
+   numbered 1, 2, 3 as the lenses give them, never as a, b, c, with 1 as proposed, and put a
    recommendation in the lean, not in an option's label.
 9. Under "Companion reviews", give one line per companion that ran: what it
    covered and how many findings it added, e.g. "/security-review: no

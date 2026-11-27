@@ -46,8 +46,9 @@ Each finding has:
   the count. A claim with no evidence isn't a finding.
 - `cost`: the concrete consequence, i.e. who pays, when and how much. This is
   the counterpart of `/code-review`'s `failure_scenario`.
-- `options` (decisions only): two to four choices, numbered 1, 2, 3…, with
-  option 1 always the change as proposed. Give each one's cost and what it
+- `options` (decisions only): two to four choices, written as a numbered
+  list (`1.`, `2.`, `3.`), never lettered, with option 1 always the change
+  as proposed. Give each one's cost and what it
   gives up. Refer to them by the same numbers everywhere: in the lean, in
   other options ("option 2, plus…"), in tensions and in What's next.
 - `lean` (optional): which option the reviewer would pick, and why, in one

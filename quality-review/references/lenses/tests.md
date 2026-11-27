@@ -88,6 +88,11 @@ that a suite run locally should finish in a few minutes.
 4. **Check the layer**: is a new slow test covering something a unit test
    could?
 5. **Check the cost**: did the change add noticeably to the suite's runtime?
+6. **Mutations, if they settle something.** Mutations are the slowest part of
+   a review. Use at most three, on the riskiest new behavior, and only where
+   reading the tests leaves it unclear whether they would catch a bug. Use
+   one disposable worktree for all of them. Run only the test files that
+   cover the mutated code, not the whole suite.
 
 ## Audit stage
 
@@ -106,7 +111,8 @@ that a suite run locally should finish in a few minutes.
    critical modules and check them against the table above.
 5. **Spot-check sensitivity with mutations.** For three to five important
    functions, make a small deliberate bug, such as flipping a condition,
-   changing a boundary or skipping a call, and run their tests. A mutation no
+   changing a boundary or skipping a call, and run the test files that cover
+   it, not the whole suite. A mutation no
    test catches is a gap. Do this **only in a disposable copy** of the
    repository, never in the user's working tree.
 6. **Look for tests that aren't running**: skipped or disabled tests, tests
