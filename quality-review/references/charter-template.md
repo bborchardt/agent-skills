@@ -64,15 +64,15 @@ tense, terse or explanatory. -->
 ## Accepted decisions
 
 <!-- Trade-offs made on purpose, and review findings dismissed, so reviews don't
-raise them again. One line each: what, why, when, and where it was decided.
-Write the reason as a condition that can be checked later. A review raises
-the item again if the reason stops being true. Examples:
+raise them again. One line each: what was accepted, and the reason, written
+as a condition that can be checked later. A review raises the item again if
+the reason stops being true. Examples:
 "Accept the Redis dependency for job retries, while retries need to survive
-restarts (PR #142, 2026-10)."
+restarts."
 "Complexity: no plugin system for export formats while there are fewer than
-four formats (audit 2026-11)."
-The dates are deliberate, even in a project whose docs carry no history:
-they're what lets a review tell whether a reason still holds. Point to code
-by name (a function, a file, a constant), not by line number, which drifts.
+four formats."
+Leave out dates and sources: git history has them, and the condition is what
+a review checks. Point to code by name (a function, a file, a constant), not
+by line number, which drifts.
 Don't list work that was agreed but not done yet. This is not a tracker, and
 reviews raise those items again on purpose. -->

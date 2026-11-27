@@ -109,6 +109,13 @@ separately.
      except through accepted decisions (step 6).
 
    If there is no `REVIEW.md`, note that all lens defaults apply.
+
+   **A change that adds or edits `REVIEW.md`** puts the charter itself under
+   review. Apply the version on the base branch, or the lens defaults if it
+   has none. Review the new text like any other doc: every statement it
+   makes about the code is checked, including the ones in Accepted
+   decisions. Accepting a decision means its trade-off isn't argued again.
+   It doesn't make its description of the code true.
 3. Read the root `CLAUDE.md`, `AGENTS.md` and `README.md` if they exist, for
    purpose, users and conventions. Pass the relevant parts to the lens agents
    along with the charter.
@@ -153,12 +160,17 @@ separately.
 - **Skip lenses that have nothing to review**, e.g. human interface when no
   user-facing surface is in scope. Record each skip under "Not reviewed".
 - **One lens**: run it yourself.
+- **Large doc changes**: when the diff changes more than about 200 lines of
+  docs and comments, split the documentation lens by file, one agent per
+  file or small group of files, so each has room to check every claim. Add
+  up their counts. This applies even when documentation is the only lens.
 - **Several lenses**: if the Agent tool is available, start one subagent per
   lens, all in one message so they run in parallel. Give each one: the full
   text of its lens file and of `references/findings.md`, the charter (or a
   note that there is none), the stage, the target (diff, plan text or audit
   scope), and the intent. Tell each to return findings in the findings format,
-  capped at 5, and to make no edits. Start them in the background, so the
+  capped at 5, plus a count of what it checked ("checked 23 claims; 2 are
+  wrong"), and to make no edits. Start them in the background, so the
   security scan can start while they run. Without the Agent tool, run the
   lenses one after another yourself.
 - **Audit security scan, alongside**: right after the lens agents start, use
@@ -235,7 +247,8 @@ to its own verifier subagent with the finding and the files it cites.
 3. Look for tensions between lenses, where they recommend opposite things, and
    put them under "Tensions between lenses".
 4. Drop anything the charter lists as an accepted decision, including findings
-   dismissed in earlier reviews. Keep it, reported as drift, if:
+   dismissed in earlier reviews. This covers findings that argue with the
+   decision's trade-off, not a false statement about the code inside it. Keep it, reported as drift, if:
    - the change goes beyond what was accepted, or
    - the reason recorded for the decision no longer holds. Quote the reason,
      and show the evidence that it has changed.
@@ -321,7 +334,9 @@ it to the charter's "Accepted decisions" section. Record:
   pattern, and the lens)
 - the reason, as a condition that can be checked later ("only two export
   formats", not "not worth it")
-- the date, and the review or PR it came from
+
+Leave out the date and the source: git history records them, and a later
+review checks the condition, not the date.
 
 Write to `REVIEW.md` only after the user agrees. If there is no `REVIEW.md`,
 offer to create it from `references/charter-template.md`. Don't record

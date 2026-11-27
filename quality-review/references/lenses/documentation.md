@@ -83,8 +83,11 @@ voice most of the docs use as the standard.
 2. **Check every claim the diff makes about the code.** List each factual
    statement that added or changed doc and comment lines make about the
    code: what it does, when, under which settings, what it writes, sends or
-   reads, and its defaults and limits. Check each one against the code, not
-   a sample. A claim that holds only under a condition the text leaves out
+   reads, and its defaults and limits. Write the list down first, one line
+   per claim with its `file:line`, going through the changed lines in
+   order, so none is skipped by accident. Then check each one against the
+   code, not a sample, and mark it. A list a lot shorter than the changed
+   lines suggest means claims were missed: go through them again. A claim that holds only under a condition the text leaves out
    ("payouts wait", but only when a variable is set) is false as written.
    - Check `REVIEW.md` first, then the README, then the other docs, then
      comments. Later reviews take the charter as fact, so a false statement
