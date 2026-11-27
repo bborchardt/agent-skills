@@ -129,7 +129,11 @@ These apply to every surface.
 2. Find the nearest existing equivalent of each change (a sibling command, an
    endpoint, a component, an error message) and compare.
 3. Apply the principles and the per-surface checks.
-4. If there was a plan, compare the built interface with the sketch.
+4. Check every reference the new user-facing text makes: each flag, command,
+   setting, URL or doc link named in help output, error messages and UI copy
+   exists and does what the text says. Run each new usage example if it's
+   safe to.
+5. If there was a plan, compare the built interface with the sketch.
 
 ## Audit stage
 

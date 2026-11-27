@@ -113,7 +113,9 @@ and stored format as needing compatibility.
 
 ## Change stage
 
-Apply the checks above to what the diff adds or changes. Look hardest at:
+Apply the checks above to what the diff adds or changes. List every new call
+across a boundary and check each one for a timeout and failure handling, not
+a sample. Look hardest at:
 
 - new calls across boundaries
 - new background work, queues or caches

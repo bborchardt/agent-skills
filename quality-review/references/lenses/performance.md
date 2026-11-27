@@ -79,6 +79,11 @@ Look first at the hot paths, using the charter or the main tasks, and check:
 - **Regressions**: changes in existing benchmark results, if the project has
   benchmarks
 
+Check each performance claim the change makes ("faster", "no overhead",
+"halves the queries") against a measurement or the code. A claim with no
+measurement isn't a finding on its own. It matters when it's the reason for
+added complexity: then say so in that finding, and mark it `plausible`.
+
 Leave cold paths alone. A 10 ms slowdown in a command run once a day isn't a
 finding.
 

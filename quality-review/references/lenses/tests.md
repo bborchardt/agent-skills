@@ -81,8 +81,10 @@ that a suite run locally should finish in a few minutes.
 2. **Check modified tests.** A change that **weakens or deletes assertions**
    so the tests pass is the most important thing to catch. Read every changed
    assertion and say whether it still checks the behavior.
-3. **Check new tests against the table above**: could each one fail? Does it
-   depend on implementation details? Is any of it flaky?
+3. **Check every new test against the table above**, not a sample: does it
+   assert what its name says? Could it fail? Does it depend on implementation
+   details? Is any of it flaky? A test named "rejects expired tokens" that
+   never checks the rejection is a Defect.
 4. **Check the layer**: is a new slow test covering something a unit test
    could?
 5. **Check the cost**: did the change add noticeably to the suite's runtime?

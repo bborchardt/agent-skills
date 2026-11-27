@@ -80,11 +80,29 @@ voice most of the docs use as the standard.
 1. **Docs follow behavior.** For each user-visible change, check that the docs
    describing it changed too: README, reference, guides, examples. Grep the
    docs for the old names, flags and behavior.
-2. **New or changed docs** meet the principles above. Pay most attention to
+2. **Check every claim the diff makes about the code.** List each factual
+   statement that added or changed doc and comment lines make about the
+   code: what it does, when, under which settings, what it writes, sends or
+   reads, and its defaults and limits. Check each one against the code, not
+   a sample. A claim that holds only under a condition the text leaves out
+   ("payouts wait", but only when a variable is set) is false as written.
+   - Check `REVIEW.md` first, then the README, then the other docs, then
+     comments. Later reviews take the charter as fact, so a false statement
+     there misleads them.
+   - If there are more than about 30 claims, check all of `REVIEW.md`'s and
+     the README's, then as many of the rest as you can. Name the ones you
+     skipped under "Not reviewed".
+   - Report only claims that are false or misleading as written. Don't report
+     claims that hold, or wording that could be tighter but leads the reader
+     to the same understanding. A claim you can't check, such as one about a
+     live system, goes under "Not reviewed", not into a finding.
+   - In the summary, say how many claims you checked, e.g. "checked 23 claims;
+     2 are wrong".
+3. **New or changed docs** meet the principles above. Pay most attention to
    grounding, the present-state rule and needless detail.
-3. **New comments**: is each one needed, short and accurate? Does any of them
+4. **New comments**: is each one needed, short and accurate? Does any of them
    tell history?
-4. **Stale comments near the change.** When code changes, the comments just
+5. **Stale comments near the change.** When code changes, the comments just
    above or inside it often go stale. Read the comments in each touched
    function and check that they still match.
 

@@ -87,6 +87,8 @@ before code depends on it.
 5. **Design docs**: if the change deliberately evolves the design, are the
    design doc and charter updated in the same change?
 6. **Drift**: if there was a plan, does the change match the design it chose?
+   Check each design claim in the PR description too ("goes through the
+   Provider interface", "no new dependencies").
 
 ## Audit stage
 

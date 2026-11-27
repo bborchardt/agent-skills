@@ -141,6 +141,16 @@ nobody touches.
 
 ## Noise rules
 
+- **Check everything, report what fails.** In a change review, check all of
+  what the diff adds in your lens's area, not a sample; sampling is for
+  audits. That includes claims the PR description and commit messages make
+  ("no behavior change", "faster", "needed by the importer"). A check that
+  passes isn't a finding. Say in the summary how much you checked ("checked
+  23 claims; 2 are wrong"), so the user can see the coverage without a list
+  of things that were fine.
+- The cap is a limit, not a target. A lens with nothing worth reporting
+  reports nothing.
+
 - Respect the charter. Don't re-raise anything listed under accepted
   decisions, including findings dismissed in earlier reviews. Raise it
   again as drift only if the change goes further than what was accepted, or

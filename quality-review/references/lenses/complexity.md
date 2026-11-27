@@ -57,7 +57,10 @@ Ask before any code exists, when alternatives cost the least:
 
 ## Change stage
 
-1. Take the inventory from the actual diff.
+1. Take the inventory from the actual diff. For each item, check the reason
+   given for it: an option "needed by the importer" has a caller in the
+   importer, and an abstraction "for future formats" is weighed against the
+   formats that exist today.
 2. Compare it with the plan, if there was one. Flag drift: things added that the
    plan didn't mention, or more than was accepted.
 3. Look for complexity that only a reader of the whole change would notice:
