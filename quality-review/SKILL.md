@@ -13,8 +13,8 @@ that contains this SKILL.md.
 
 This review is **advisory**. Don't edit, fix, commit or post anything. Most
 findings are trade-offs, and the user decides what to act on. The one file you
-may offer to write is `REVIEW.md`: a draft charter (step 6) or a dismissed finding (step 7), and only after the user
-agrees.
+may write is `REVIEW.md`, to save a draft charter or record a dismissed
+finding (step 7), and only when the user asks for it.
 
 ## 1. Parse the arguments
 
@@ -44,8 +44,10 @@ or `correctness` is named. Settle what will run **before** any reviewing
 starts, so a long run doesn't end with a gap the user didn't expect. For any
 other lens selection, skip this step.
 
-Asking for them is the permission. Don't ask again. Announce what will run in
-one line, and ask only when something blocks the request.
+Naming `security` or `correctness` is the permission. Don't ask again:
+announce what will run in one line. `all` is permission too, with one
+exception, the audit security scan (below). Otherwise ask only when
+something blocks the request.
 
 Check whether the `claude-security` plugin is installed: its
 `claude-security` skill appears in your list of available skills.
@@ -63,32 +65,53 @@ Before starting, state the plan in one line, e.g. "Running 7 lenses, then
 /code-review and /security-review on this diff. These add time and run their
 own agents." For an audit scan, say that it is long and runs many agents.
 
-**The one case that needs a question**: an audit with security requested and
-the `claude-security` plugin missing. Ask once, with the AskUserQuestion tool,
-whether to stop so the user can install it, or to continue without security.
-If they choose to stop, give the commands
-(`/plugin install claude-security@claude-plugins-official`, then
-`/reload-plugins`, then run this review again) and end. If `security` was the
-only thing named, stopping is the only useful option, so skip the question:
-say what's missing, give the commands and end.
+**When to ask** (audit stage only). Ask at most once, with the AskUserQuestion
+tool, combining what applies:
+
+- **`all`, plugin installed: confirm the scan.** A `claude-security` scan of a
+  whole repository maps its architecture, searches every component and has
+  each finding checked by an independent agent, so it can take far longer and
+  use far more tokens than the lenses. Say so, and offer:
+  - "Run it alongside the lenses" (first): the scan starts right away, so its
+    own questions come while the user is still there, and the whole run takes
+    about as long as the scan alone.
+  - "Run it after the lenses": the quality report comes first. The scan may
+    still ask questions when it starts, so the user needs to be there then.
+  - "Skip the security scan".
+
+  When `security` was named explicitly, don't ask. Run it alongside the
+  lenses, and announce that.
+- **Security requested, plugin missing.** Ask whether to stop so the user can
+  install it, or to continue without security. If they choose to stop, give
+  the commands (`/plugin install claude-security@claude-plugins-official`,
+  then `/reload-plugins`, then run this review again) and end. If `security`
+  was the only thing named, stopping is the only useful option, so skip the
+  question: say what's missing, give the commands and end.
+
+A skipped scan is listed under "Not reviewed", with the command to run it
+separately.
 
 ## 2. Gather context
 
 1. Read `references/findings.md` and each selected lens file in full.
-2. Look for `REVIEW.md` at the repository root. If it exists, read it: it's the
-   project's charter. Apply it section by section:
+2. Look for `REVIEW.md` at the repository root with the Read or Glob tool,
+   not `ls`, which fails when the file is missing. If it exists, read it: it's
+   the project's charter. Apply it section by section:
    - A filled-in section replaces the defaults of the lenses that read it,
      i.e. the "Charter inputs" of each lens. A missing or empty section leaves
      those defaults in place. Say which ones in "Not reviewed".
    - An item still marked as inferred (e.g. "inferred from 6 of 7 commands")
      hasn't been confirmed by the owner. Treat it as a default: report a
-     mismatch with it as a Decision, never as a Defect.
+     mismatch with it as a Decision, never as a Defect. An inferred accepted
+     decision doesn't suppress findings: report the finding, and mention the
+     unconfirmed decision it would fall under.
    - The charter adds to the lenses' checks. It never turns a check off,
      except through accepted decisions (step 6).
 
    If there is no `REVIEW.md`, note that all lens defaults apply.
-3. Read the root `CLAUDE.md` and `README.md` if they exist, for purpose,
-   users and conventions.
+3. Read the root `CLAUDE.md`, `AGENTS.md` and `README.md` if they exist, for
+   purpose, users and conventions. Pass the relevant parts to the lens agents
+   along with the charter.
 
 ## 3. Get the target
 
@@ -113,8 +136,16 @@ say what's missing, give the commands and end.
   text of its lens file and of `references/findings.md`, the charter (or a
   note that there is none), the stage, the target (diff, plan text or audit
   scope), and the intent. Tell each to return findings in the findings format,
-  capped at 5, and to make no edits. Without the Agent tool, run the lenses one
-  after another yourself.
+  capped at 5, and to make no edits. Start them in the background, so the
+  security scan can start while they run. Without the Agent tool, run the
+  lenses one after another yourself.
+- **Audit security scan, alongside**: right after the lens agents start, use
+  the Skill tool for `claude-security:claude-security`. Ask it to scan the
+  audit target, and pass on what the user already agreed to: "The user has
+  accepted that the scan may take a while and use a lot of tokens." Pass on
+  nothing else for the user. If the plugin asks more questions, let the user
+  answer them. Lens results that arrive while the scan runs wait until the
+  scan hands control back. Then continue with step 5.
 
 The lenses ask you to gather evidence by running things: `--help`, the app,
 endpoints. Keep it safe:
@@ -175,24 +206,44 @@ to its own verifier subagent with the finding and the files it cites.
 
    If the plugin isn't installed, include its install command:
    `/plugin install claude-security@claude-plugins-official`.
-6. **Audit with no `REVIEW.md`**: include the draft charter section.
+6. **Audit with no `REVIEW.md`**: include the draft charter section. It
+   describes the project as it is, and marks every inference. Leave proposals
+   out of it, even ones the findings support: they stay findings until the
+   owner adopts them. A rule written into the charter turns every later
+   mismatch into a Defect.
 7. Write the report in the layout from `references/findings.md`. Keep it
    readable: lead with the summary, give each finding just enough evidence to
    stand on its own, and point to code as `file:line`.
-8. Run the companion reviews settled in step 1b: use the Skill tool
-   for `code-review` and `security-review`, and for
-   `claude-security:claude-security` with the same target, asking it for a
-   scan. Pass no `--fix` or `--comment` to `code-review`, and accept no patches
-   from `claude-security`: this run stays advisory. Their output follows this
-   report under its own heading, because each one has its own format. If a
-   companion review fails, say so in one line.
-9. **Audit with no `REVIEW.md`**: last of all, ask whether to save the draft
-   charter as `REVIEW.md` at the repository root.
+8. Run the companion reviews settled in step 1b that haven't run yet:
+   - **change**: use the Skill tool for `code-review` and `security-review`.
+   - **audit, scan after the lenses**: use the Skill tool for
+     `claude-security:claude-security`, with the same message as in step 4.
 
-## 7. Dismissed findings
+   Pass no `--fix` or `--comment` to `code-review`, and accept no patches from
+   `claude-security`: this run stays advisory. Each companion review's output
+   goes under its own heading after this report, because each has its own
+   format. If one fails or doesn't start, say so in one line, and add the
+   command to run it on its own to "What's next".
+9. Finish with **What's next**, as `references/findings.md` describes: at most
+   five numbered steps, most important first, each naming the findings it
+   covers by ID. End with how to reply, e.g. "save the charter",
+   "dismiss D4: <reason>", "fix X1–X3".
 
-End the report with one line: findings the user dismisses can be recorded so
-future reviews don't raise them again.
+## 7. After the report
+
+The review ends with the report. Handle the user's replies like this:
+
+- **"Save the charter"**: write the draft to `REVIEW.md` at the repository
+  root, with the user's corrections. Keep the inferred markers on items the
+  user didn't confirm.
+- **Dismissing a finding**: record it as described below.
+- **Fixing findings**: that's a new task, not part of this review, and the
+  advisory rule no longer applies. Suggest doing it on a branch, then running
+  `/quality-review <lenses> change` on it to check the fix.
+- **Choosing a decision option**: if it's large, suggest a plan, then
+  `/quality-review <lenses> plan` on it. Otherwise treat it as a fix.
+
+### Dismissed findings
 
 When the user dismisses a finding, in this conversation or later, offer to add
 it to the charter's "Accepted decisions" section. Record:

@@ -34,9 +34,15 @@ hooks that check edits, each finished turn and each commit.
 When you run `all`, or name `security` or `correctness`, the skill also runs
 the matching companion reviews: `/code-review` and `/security-review` for a
 change, and a `claude-security` scan for an audit. It says up front what it
-will run. It asks only in one case: an audit that needs the `claude-security`
-plugin when the plugin isn't installed. Then it asks whether to stop so you
-can install it, or to continue without security.
+will run. It asks only in two cases, both in audits:
+
+- **`all` with the plugin installed**: a whole-repository security scan can
+  cost far more than the lenses, so it asks first: run the scan alongside the
+  lenses, after them, or not at all. Naming `security` explicitly skips this
+  question and runs the scan alongside. Alongside is the better choice when
+  you'll step away: the scan asks its own questions as it starts.
+- **The plugin isn't installed**: it asks whether to stop so you can install
+  it, or to continue without security.
 
 Anything left uncovered is named in the report's "Not reviewed" section, with
 the tool to run.
@@ -61,6 +67,12 @@ the tool to run.
 | `audit` | Existing code | To see the cost already being paid, and to draft a charter |
 
 If the stage is left out, it's inferred from the target.
+
+Every report ends with **What's next**: up to five steps, most important
+first, naming findings by ID (D for decisions, X for defects, I for
+improvements). Reply with what you want, e.g. "save the charter",
+"dismiss D4: <reason>", or "fix X1–X3". Fixing is a separate task, and you
+can check the fix with a change review.
 
 To install, link this directory into your skills folder:
 

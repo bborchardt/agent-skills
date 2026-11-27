@@ -34,6 +34,9 @@ overstates findings gets ignored.
 
 Each finding has:
 
+- `id`: `D1`, `D2`… for decisions, `X1`… for defects, `I1`… for improvements,
+  numbered in report order. IDs only last for one report. They let the user
+  reply "dismiss D4" or "fix X1–X3".
 - `kind`: `defect`, `decision` or `improvement`
 - `lens`: the lens that raised it, e.g. `complexity`
 - `where`: `file:line`, a plan section, or a named interface (`POST /orders`,
@@ -73,9 +76,49 @@ surface changed"). In an audit, also the parts of the repo that were
 sampled or left out.
 
 ## Draft charter (audit, only when there is no REVIEW.md)
-A filled-in charter-template.md based on what the audit found. Mark every
-inference as one ("inferred from 6 of 7 commands"), so the owner can correct it.
+A filled-in charter-template.md based on what the audit found. It describes the
+project as it is. Mark every inference as one ("inferred from 6 of 7
+commands"), so the owner can correct it. Leave out proposals: those stay in
+the findings.
+
+## What's next
+At most five numbered steps, most important first. Each one names its
+findings by ID, says what the user does, and gives the command or reply to
+use. Then one line on how to reply.
 ```
+
+### What's next
+
+This is how the review hands over to the user. Choose the steps that apply, in
+this order:
+
+1. **Charter** (audit, no `REVIEW.md`): check the draft, correct it, and save
+   it. This comes first, because it shapes every later review.
+2. **Defects**: fix them. Group the ones that can be fixed together, and
+   suggest a change review of the fix (`/quality-review <lenses> change`).
+3. **Decisions**: choose an option for each, or dismiss it with a reason so it
+   isn't raised again. Name the ones to settle first. Suggest a plan review for
+   any option that is a project of its own.
+4. **Coverage gaps**: the companion reviews or checks that didn't run, each
+   with its command.
+5. **Improvements**: optional. Do them when that code is next touched.
+
+For example:
+
+```
+1. Correct the draft charter and save it. Reply "save the charter" with your
+   changes.
+2. Fix X1–X3: three missing tests for rules the job enforces on MFL. Then run
+   /quality-review tests change on the branch.
+3. Settle D1 and D3. They're the costliest. D2 and D4–D10 can wait.
+4. Run the security scan on its own: /claude-security:claude-security.
+
+Reply "dismiss D4: <reason>" to record a dismissal, or "fix X1–X3" to start.
+```
+
+The steps follow the stage. In a change review, fixes and decisions come
+before merging. In a plan review, the plan is updated with the chosen
+options, and a change review follows once the plan is implemented.
 
 Leave out empty sections. Order the findings within each section by cost, the
 highest first. In an audit, cost includes how often it's paid: a burden on
