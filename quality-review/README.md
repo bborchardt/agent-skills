@@ -124,4 +124,5 @@ ln -s ~/source/skills/quality-review ~/.claude/skills/quality-review
 All lenses are drafts until they've been tried on real projects.
 
 To add a lens, create `references/lenses/<name>.md` with the same sections as
-the existing ones. The skill finds it by file name.
+the existing ones. The skill finds it by file name. Add it to a group in
+`SKILL.md` step 4, so it shares an agent with the lenses closest to it.

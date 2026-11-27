@@ -159,20 +159,34 @@ separately.
 
 - **Skip lenses that have nothing to review**, e.g. human interface when no
   user-facing surface is in scope. Record each skip under "Not reviewed".
-- **One lens**: run it yourself.
+- **Group the lenses.** Each agent costs a large fixed amount just to start
+  (tens of thousands of tokens), and lenses in the same area read the same
+  code. So the lenses run in three groups, not one agent each:
+
+  | Group | Lenses |
+  |---|---|
+  | Design | complexity, architecture |
+  | Surfaces | human interface, documentation |
+  | Runtime | tests, performance, operability |
+
+  A lens file not in this table joins the group closest to its subject.
+- **Only one group has lenses to run**: run them yourself, no agent.
+- **Several groups**: if the Agent tool is available, start one subagent per
+  group with lenses to run, all in one message so they run in parallel. Give
+  each one: the full text of its lens files and of `references/findings.md`,
+  the charter (or a note that there is none), the stage, the target (diff,
+  plan text or audit scope), and the intent. Tell each to apply every one of
+  its lenses in full, one after another, and to return for each lens its
+  findings in the findings format, capped at 5, and a count of what it
+  checked ("checked 23 claims; 2 are wrong"). Tell it to make no edits.
+  Start them in the background, so the companion reviews can start while
+  they run. Without the Agent tool, run the lenses one after another
+  yourself.
 - **Large doc changes**: when the diff changes more than about 200 lines of
-  docs and comments, split the documentation lens by file, one agent per
-  file or small group of files, so each has room to check every claim. Add
-  up their counts. This applies even when documentation is the only lens.
-- **Several lenses**: if the Agent tool is available, start one subagent per
-  lens, all in one message so they run in parallel. Give each one: the full
-  text of its lens file and of `references/findings.md`, the charter (or a
-  note that there is none), the stage, the target (diff, plan text or audit
-  scope), and the intent. Tell each to return findings in the findings format,
-  capped at 5, plus a count of what it checked ("checked 23 claims; 2 are
-  wrong"), and to make no edits. Start them in the background, so the
-  security scan can start while they run. Without the Agent tool, run the
-  lenses one after another yourself.
+  docs and comments, give documentation its own agent, apart from the
+  Surfaces group, so it has room to check every claim. Split it by file only
+  past about 600 lines: each extra agent costs as much to start as the
+  others. Add up the counts.
 - **Audit security scan, alongside**: right after the lens agents start, use
   the Skill tool for `claude-security:claude-security`. Ask it to scan the
   audit target, and pass on what the user already agreed to: "The user has
@@ -190,7 +204,10 @@ separately.
   its own: keep the findings for step 6.
 
 Write nothing to the user until every lens and companion review has
-finished, apart from answering questions they ask.
+finished, apart from answering questions they ask. When a background agent
+finishes before the others, acknowledge it in one short line with no
+findings, e.g. "4 of 9 reviews done." Findings aren't verified or merged
+yet, so previewing them can mislead.
 
 The lenses ask you to gather evidence by running things: `--help`, the app,
 endpoints. Keep it safe:
