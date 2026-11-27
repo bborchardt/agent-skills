@@ -211,13 +211,19 @@ to its own verifier subagent with the finding and the files it cites.
 ## 6. Combine and report
 
 1. Fold in the companion reviews' findings, so there is one report with one
-   set of IDs. Give each one `lens: correctness` or `lens: security`, and
-   name the review it came from in the evidence. Don't re-verify them: each
-   companion has already checked its own findings.
-   - `/code-review`: `important` → Defect; `pre_existing` → Defect, saying
-     it predates the change; `nit` → Improvement. A finding that is really a
-     trade-off, with more than one reasonable answer, → Decision.
-     `CONFIRMED` and `PLAUSIBLE` map to `confirmed` and `plausible`.
+   set of IDs. Name the review it came from in the evidence. Don't re-verify
+   them: each companion has already checked its own findings.
+   - **Lens**: the subject, not the source. A code bug is `correctness`, a
+     vulnerability is `security`, and a wrong sentence in a doc is
+     `documentation`, even when `/code-review` found it.
+   - **Kind**: decide with the definitions in `references/findings.md`, and
+     use the companion's severity only as a starting point. `/code-review`
+     calls anything that isn't a code bug a `nit`, so a doc that states
+     something false about the code comes in as a nit but is a Defect.
+     Usually: `important` → Defect; `pre_existing` → Defect, saying it
+     predates the change; `nit` → Improvement; a trade-off with more than
+     one reasonable answer → Decision.
+   - `CONFIRMED` and `PLAUSIBLE` map to `confirmed` and `plausible`.
    - `/security-review` and the `claude-security` scan: each vulnerability →
      Defect, with its severity in the claim. For a scan with more than 5
      findings, report the 5 most severe and point to the scan's report for

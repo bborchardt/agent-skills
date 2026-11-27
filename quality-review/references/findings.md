@@ -126,6 +126,10 @@ For example:
 Reply "go through the charter", "dismiss D4: <reason>" or "fix X1–X3".
 ```
 
+What's next must agree with the kinds. If a step says a finding should be
+fixed before merging, that finding is a Defect, so reclassify it rather than
+calling an Improvement required.
+
 The steps follow the stage. In a change review, fixes and decisions come
 before merging. In a plan review, the plan is updated with the chosen
 options, and a change review follows once the plan is implemented.
