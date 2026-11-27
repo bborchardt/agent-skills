@@ -272,6 +272,12 @@ to its own verifier subagent with the finding and the files it cites.
 
    A finding accepted in an earlier review but never implemented isn't
    recorded anywhere. Report it again as usual.
+
+   **A repeat review of the same change**: when the PR description, the
+   commit messages or this conversation record a choice the user made on an
+   earlier finding for this change (an option picked, a finding declined),
+   don't raise it again. List each in one line under "Not reviewed", as
+   settled. Raise it again only if the code doesn't do what was chosen.
 5. **Audit with a charter**: report where the charter and the code disagree,
    e.g. a stated rule most of the code doesn't follow, or a hot path that no
    longer exists. Use `where: REVIEW.md § <section>`, so the owner can decide
@@ -296,7 +302,9 @@ to its own verifier subagent with the finding and the files it cites.
    mismatch into a Defect.
 8. Write the report in the layout from `references/findings.md`. Keep it
    readable: lead with the summary, give each finding just enough evidence to
-   stand on its own, and point to code as `file:line`.
+   stand on its own, and point to code as `file:line`. Keep decision options
+   numbered 1, 2, 3 as the lenses give them, with 1 as proposed, and put a
+   recommendation in the lean, not in an option's label.
 9. Under "Companion reviews", give one line per companion that ran: what it
    covered and how many findings it added, e.g. "/security-review: no
    vulnerabilities; the diff has no executable code." If one failed or

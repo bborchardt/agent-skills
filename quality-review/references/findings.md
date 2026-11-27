@@ -64,8 +64,8 @@ One paragraph: what the change does, how much each lens checked ("checked
 23 claims; 2 are wrong"), and the two or three things most worth the
 reader's attention.
 
-## Decisions
 ## Defects
+## Decisions
 ## Improvements
 
 ## Tensions between lenses
