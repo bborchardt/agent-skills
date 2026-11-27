@@ -71,5 +71,8 @@ the item again if the reason stops being true. Examples:
 restarts (PR #142, 2026-10)."
 "Complexity: no plugin system for export formats while there are fewer than
 four formats (audit 2026-11)."
+The dates are deliberate, even in a project whose docs carry no history:
+they're what lets a review tell whether a reason still holds. Point to code
+by name (a function, a file, a constant), not by line number, which drifts.
 Don't list work that was agreed but not done yet. This is not a tracker, and
 reviews raise those items again on purpose. -->

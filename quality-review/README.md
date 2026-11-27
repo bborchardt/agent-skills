@@ -34,7 +34,9 @@ hooks that check edits, each finished turn and each commit.
 When you run `all`, or name `security` or `correctness`, the skill also runs
 the matching companion reviews: `/code-review` and `/security-review` for a
 change, and a `claude-security` scan for an audit. It says up front what it
-will run. It asks only in two cases, both in audits:
+will run, starts them alongside the lenses, and folds their findings into
+the one report, with the same IDs and the same "What's next". `/code-review` always runs at `medium` effort. For a deeper bug
+review, run `/code-review high` (or another level) yourself. It asks only in two cases, both in audits:
 
 - **`all` with the plugin installed**: a whole-repository security scan can
   cost far more than the lenses, so it asks first: run the scan alongside the
@@ -68,11 +70,23 @@ the tool to run.
 
 If the stage is left out, it's inferred from the target.
 
+For a plan review, the target is a file path or a GitHub issue number. With
+no target, the skill asks whether to use the plan in the conversation, a file
+or an issue. The conversation doesn't need to be in plan mode: a discussion
+about a feature works. The skill writes the plan up from it (decisions,
+rejected alternatives, open questions) and checks it with you before
+reviewing.
+
 Every report ends with **What's next**: up to five steps, most important
 first, naming findings by ID (D for decisions, X for defects, I for
-improvements). Reply with what you want, e.g. "save the charter",
-"dismiss D4: <reason>", or "fix X1–X3". Fixing is a separate task, and you
-can check the fix with a change review.
+improvements). Reply with what you want:
+
+- "go through the charter": correct the draft charter in conversation, one
+  section at a time, then save it as `REVIEW.md`
+- "save the charter": save the draft as it is and edit the file yourself
+- "dismiss D4: <reason>": record a dismissal so it isn't raised again
+- "fix X1–X3": start fixing. That's a separate task, and you can check the
+  fix with a change review.
 
 To install, link this directory into your skills folder:
 

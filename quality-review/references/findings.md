@@ -75,6 +75,12 @@ Lenses that were skipped, and why (e.g. "human interface: no user-facing
 surface changed"). In an audit, also the parts of the repo that were
 sampled or left out.
 
+## Companion reviews (only when any ran)
+One line each: what `/code-review`, `/security-review` or the
+`claude-security` scan covered, and how many findings it added. Their
+findings sit in the sections above with everyone else's, tagged
+`lens: correctness` or `lens: security`.
+
 ## Draft charter (audit, only when there is no REVIEW.md)
 A filled-in charter-template.md based on what the audit found. It describes the
 project as it is. Mark every inference as one ("inferred from 6 of 7
@@ -92,8 +98,10 @@ use. Then one line on how to reply.
 This is how the review hands over to the user. Choose the steps that apply, in
 this order:
 
-1. **Charter** (audit, no `REVIEW.md`): check the draft, correct it, and save
-   it. This comes first, because it shapes every later review.
+1. **Charter** (audit, no `REVIEW.md`): go through the draft together, then
+   save it. This comes first, because it shapes every later review. Name the
+   inferred items that findings depend on, since those are the ones to settle
+   first.
 2. **Defects**: fix them. Group the ones that can be fixed together, and
    suggest a change review of the fix (`/quality-review <lenses> change`).
 3. **Decisions**: choose an option for each, or dismiss it with a reason so it
@@ -106,14 +114,16 @@ this order:
 For example:
 
 ```
-1. Correct the draft charter and save it. Reply "save the charter" with your
-   changes.
+1. Go through the draft charter. Reply "go through the charter" to take it
+   one section at a time, starting with whether a second league exists
+   (D3 depends on it). Or reply "save the charter" to save it as it is and
+   edit REVIEW.md yourself.
 2. Fix X1–X3: three missing tests for rules the job enforces on MFL. Then run
    /quality-review tests change on the branch.
 3. Settle D1 and D3. They're the costliest. D2 and D4–D10 can wait.
 4. Run the security scan on its own: /claude-security:claude-security.
 
-Reply "dismiss D4: <reason>" to record a dismissal, or "fix X1–X3" to start.
+Reply "go through the charter", "dismiss D4: <reason>" or "fix X1–X3".
 ```
 
 The steps follow the stage. In a change review, fixes and decisions come

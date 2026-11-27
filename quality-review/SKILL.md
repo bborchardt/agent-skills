@@ -12,9 +12,10 @@ You review through one or more **lenses**, each defined in
 that contains this SKILL.md.
 
 This review is **advisory**. Don't edit, fix, commit or post anything. Most
-findings are trade-offs, and the user decides what to act on. The one file you
-may write is `REVIEW.md`, to save a draft charter or record a dismissed
-finding (step 7), and only when the user asks for it.
+findings are trade-offs, and the user decides what to act on. The only files
+you may write are `REVIEW.md`, to save a draft charter or record a dismissed
+finding (step 7), and a plan write-up from the conversation (step 3), each
+only when the user asks for it.
 
 ## 1. Parse the arguments
 
@@ -61,9 +62,8 @@ Check whether the `claude-security` plugin is installed: its
 Run only what was asked for: `correctness` alone doesn't bring in security,
 and `security` alone doesn't bring in correctness. `all` brings in both.
 
-Before starting, state the plan in one line, e.g. "Running 7 lenses, then
-/code-review and /security-review on this diff. These add time and run their
-own agents." For an audit scan, say that it is long and runs many agents.
+Before starting, state the plan in one line, e.g. "Running 7 lenses, with
+/code-review and /security-review alongside, in one report." For an audit scan, say that it is long and runs many agents.
 
 **When to ask** (audit stage only). Ask at most once, with the AskUserQuestion
 tool, combining what applies:
@@ -115,8 +115,30 @@ separately.
 
 ## 3. Get the target
 
-- **plan**: read the plan, issue or design doc. If none was given and none is
-  in the conversation, ask for it.
+- **plan**: the target decides where the plan comes from.
+  - **A file path**: read that file.
+  - **A number**: it's a GitHub issue. Read it with `gh issue view <n>
+    --comments`. If it turns out to be a pull request, say so and stop: a
+    pull request is a change review.
+  - **No target**: ask with the AskUserQuestion tool where the plan is:
+    "Use the plan in this conversation", "Give a file path" or "Give an
+    issue number". Then read it as above.
+  - **The conversation**: plan mode isn't needed. A discussion about a
+    feature counts as a plan, even an informal one. The lens agents can't
+    see the conversation, so write the plan up from it first:
+    - the goal, and who it's for
+    - what was decided, in its latest form where it changed during the
+      discussion
+    - alternatives that were rejected, and why
+    - open questions
+
+    Include only what was said; mark anything you had to infer. Show the
+    write-up and ask the user to confirm or correct it, then use it as the
+    plan text for every lens. Lenses don't re-raise rejected alternatives
+    unless the stated reason doesn't hold, and they treat open questions as
+    decisions to weigh. Offer to save the write-up as a file, so a later
+    change review can check the code against it. Only if the conversation
+    has no feature or design discussion at all, say so and ask again.
 - **change**: if no target was named, run `git diff origin/HEAD...HEAD` and
   add `git diff HEAD` for uncommitted work. If that fails, use
   `git diff main...HEAD`, with the default branch's actual name. For a PR
@@ -146,6 +168,17 @@ separately.
   nothing else for the user. If the plugin asks more questions, let the user
   answer them. Lens results that arrive while the scan runs wait until the
   scan hands control back. Then continue with step 5.
+- **Change companions**: right after the lens agents start, use the Skill
+  tool for `code-review` with the level `medium` and the target, e.g.
+  `medium 142`. Always pass `medium`: without a level, `code-review` reuses
+  the last one the user typed, so results would vary from run to run. It
+  runs in the background. Then use the Skill tool for `security-review`,
+  which runs in this conversation while the others work. Pass no `--fix` or
+  `--comment` to `code-review`. Don't present either result as a report of
+  its own: keep the findings for step 6.
+
+Write nothing to the user until every lens and companion review has
+finished, apart from answering questions they ask.
 
 The lenses ask you to gather evidence by running things: `--help`, the app,
 endpoints. Keep it safe:
@@ -177,11 +210,25 @@ to its own verifier subagent with the finding and the files it cites.
 
 ## 6. Combine and report
 
-1. Merge duplicates. When two lenses raise the same thing, keep the finding
-   with the stronger evidence and name both lenses.
-2. Look for tensions between lenses, where they recommend opposite things, and
+1. Fold in the companion reviews' findings, so there is one report with one
+   set of IDs. Give each one `lens: correctness` or `lens: security`, and
+   name the review it came from in the evidence. Don't re-verify them: each
+   companion has already checked its own findings.
+   - `/code-review`: `important` → Defect; `pre_existing` → Defect, saying
+     it predates the change; `nit` → Improvement. A finding that is really a
+     trade-off, with more than one reasonable answer, → Decision.
+     `CONFIRMED` and `PLAUSIBLE` map to `confirmed` and `plausible`.
+   - `/security-review` and the `claude-security` scan: each vulnerability →
+     Defect, with its severity in the claim. For a scan with more than 5
+     findings, report the 5 most severe and point to the scan's report for
+     the rest.
+
+   The lens cap of 5 doesn't apply to `/code-review`, which caps itself.
+2. Merge duplicates. When two lenses or reviews raise the same thing, keep
+   the finding with the stronger evidence and name both.
+3. Look for tensions between lenses, where they recommend opposite things, and
    put them under "Tensions between lenses".
-3. Drop anything the charter lists as an accepted decision, including findings
+4. Drop anything the charter lists as an accepted decision, including findings
    dismissed in earlier reviews. Keep it, reported as drift, if:
    - the change goes beyond what was accepted, or
    - the reason recorded for the decision no longer holds. Quote the reason,
@@ -189,13 +236,13 @@ to its own verifier subagent with the finding and the files it cites.
 
    A finding accepted in an earlier review but never implemented isn't
    recorded anywhere. Report it again as usual.
-4. **Audit with a charter**: report where the charter and the code disagree,
+5. **Audit with a charter**: report where the charter and the code disagree,
    e.g. a stated rule most of the code doesn't follow, or a hot path that no
    longer exists. Use `where: REVIEW.md § <section>`, so the owner can decide
    whether the code or the charter is wrong.
-5. Under "Not reviewed", list every lens that was skipped and why. Add one line
-   on correctness and security, unless a companion review is about to cover
-   them (step 1b):
+6. Under "Not reviewed", list every lens that was skipped and why. Add one line
+   on correctness and security, unless a companion review covered them
+   (step 1b):
    - **plan**: the `claude-security` plugin's `threat-model` skill, for
      checking the plan against the threat model
    - **change**: `/code-review` for correctness and `/security-review` for
@@ -206,36 +253,53 @@ to its own verifier subagent with the finding and the files it cites.
 
    If the plugin isn't installed, include its install command:
    `/plugin install claude-security@claude-plugins-official`.
-6. **Audit with no `REVIEW.md`**: include the draft charter section. It
+7. **Audit with no `REVIEW.md`**: include the draft charter section. It
    describes the project as it is, and marks every inference. Leave proposals
    out of it, even ones the findings support: they stay findings until the
    owner adopts them. A rule written into the charter turns every later
    mismatch into a Defect.
-7. Write the report in the layout from `references/findings.md`. Keep it
+8. Write the report in the layout from `references/findings.md`. Keep it
    readable: lead with the summary, give each finding just enough evidence to
    stand on its own, and point to code as `file:line`.
-8. Run the companion reviews settled in step 1b that haven't run yet:
-   - **change**: use the Skill tool for `code-review` and `security-review`.
-   - **audit, scan after the lenses**: use the Skill tool for
-     `claude-security:claude-security`, with the same message as in step 4.
-
-   Pass no `--fix` or `--comment` to `code-review`, and accept no patches from
-   `claude-security`: this run stays advisory. Each companion review's output
-   goes under its own heading after this report, because each has its own
-   format. If one fails or doesn't start, say so in one line, and add the
-   command to run it on its own to "What's next".
-9. Finish with **What's next**, as `references/findings.md` describes: at most
+9. Under "Companion reviews", give one line per companion that ran: what it
+   covered and how many findings it added, e.g. "/security-review: no
+   vulnerabilities; the diff has no executable code." If one failed or
+   didn't start, say so there, and add the command to run it on its own to
+   "What's next".
+10. **Audit, scan after the lenses**: once the report is written, use the
+   Skill tool for `claude-security:claude-security`, with the same message
+   as in step 4. Its findings come after the report, so add a short
+   follow-up that lists them as Defects, continuing the report's IDs, and
+   updates "What's next". Accept no patches from `claude-security`: this
+   run stays advisory.
+11. Finish with **What's next**, as `references/findings.md` describes: at most
    five numbered steps, most important first, each naming the findings it
-   covers by ID. End with how to reply, e.g. "save the charter",
+   covers by ID. End with how to reply, e.g. "go through the charter",
    "dismiss D4: <reason>", "fix X1–X3".
 
 ## 7. After the report
 
 The review ends with the report. Handle the user's replies like this:
 
+- **"Go through the charter"**: correct the draft together, one section at a
+  time, as a conversation:
+  - Start with the inferred items that findings depend on, then go through
+    the rest in charter order. Skip sections with nothing inferred.
+  - For each section, show what the draft says and ask about its inferred
+    items: is each one right, wrong, or unknown for now? Use the
+    AskUserQuestion tool when the likely answers are clear ("Is there a
+    second league?"), and ask in plain text when they aren't. Let the user
+    take a tangent or ask why an item was inferred, and show the evidence.
+  - When an answer changes a finding, say so ("with one league, D3 goes
+    away"). If the user wants the finding dismissed, record it as below.
+  - Don't add rules the user didn't state. Proposals stay findings.
+  - At the end, show the whole charter and write it to `REVIEW.md` once the
+    user agrees. Remove the inferred marker from items the user confirmed or
+    corrected, and keep it on the rest.
 - **"Save the charter"**: write the draft to `REVIEW.md` at the repository
-  root, with the user's corrections. Keep the inferred markers on items the
-  user didn't confirm.
+  root as it is, with any corrections given in the reply, so the user can
+  edit the file directly. Keep the inferred markers on items the user didn't
+  confirm.
 - **Dismissing a finding**: record it as described below.
 - **Fixing findings**: that's a new task, not part of this review, and the
   advisory rule no longer applies. Suggest doing it on a branch, then running
