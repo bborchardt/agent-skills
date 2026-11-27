@@ -52,7 +52,7 @@ the tool to run.
 ## Usage
 
 ```
-/quality-review <lens|all> [plan|change|audit] [target]
+/quality-review <lens|all> [plan|change|audit] [target] [since <sha>]
 ```
 
 ```
@@ -76,6 +76,14 @@ or an issue. The conversation doesn't need to be in plan mode: a discussion
 about a feature works. The skill writes the plan up from it (decisions,
 rejected alternatives, open questions) and checks it with you before
 reviewing.
+
+**Follow-up reviews.** A change review ends with "Reviewed at `<sha>`". After
+you fix the findings, run the same review again in that conversation, or
+pass `since <sha>` in a new one. The follow-up covers only the new commits,
+checks the earlier defects are fixed, and labels each new finding as
+from a fix, missed earlier or pre-existing. Problems the change didn't
+create get one line, not a finding. What's next says when another review
+isn't needed, so the rounds end.
 
 Every report ends with **What's next**: up to five steps, most important
 first, naming findings by ID (D for decisions, X for defects, I for

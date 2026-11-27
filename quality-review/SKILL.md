@@ -1,7 +1,7 @@
 ---
 name: quality-review
 description: Advisory review of a plan, a change or a whole repository through quality lenses that the bug and security reviews don't cover - complexity versus value, architecture fit, human interfaces (UI, CLI, API, config, error messages), test suite quality, performance, documentation and comments, and operability (reliability, observability, compatibility, dependencies). Reports trade-offs as decisions for the user and never edits code. Use when the user asks whether a change or feature is worth its complexity, for a design or plan review, for a usability or interface consistency review, or for a quality audit of an existing codebase.
-argument-hint: "<lens|all> [plan|change|audit] [target]"
+argument-hint: "<lens|all> [plan|change|audit] [target] [since <sha>]"
 ---
 
 # Quality review
@@ -19,7 +19,7 @@ only when the user asks for it.
 
 ## 1. Parse the arguments
 
-`<lens|all> [stage] [target]`
+`<lens|all> [stage] [target] [since <sha>]`
 
 - **Lens**: a file name in `references/lenses/` without `.md` (`complexity`,
   `architecture`, `human-interface`, `tests`, `performance`, `documentation`,
@@ -36,6 +36,8 @@ only when the user asks for it.
   State the stage you inferred in one line before you start.
 - **Target**: optional. It narrows what to review (a PR number, a branch, a
   plan file, a directory).
+- **`since <sha>`**: optional, change stage only. Makes this a follow-up
+  review of the commits after `<sha>` (step 3).
 
 ## 1b. Settle security and correctness coverage up front
 
@@ -151,6 +153,21 @@ separately.
   `git diff main...HEAD`, with the default branch's actual name. For a PR
   number, use `gh pr view <n>` and `gh pr diff <n>`. Read the PR description
   or commit messages too: they state the intent you weigh costs against.
+
+  **Follow-up review.** If `since <sha>` was given, or this conversation
+  holds an earlier report on the same change ending "Reviewed at `<sha>`",
+  review only what changed after it: `git diff <sha>..HEAD`, or for a PR,
+  `git fetch origin pull/<n>/head` and `git diff <sha>..FETCH_HEAD`. Say in
+  one line that this is a follow-up and from which commit. If the sha isn't
+  an ancestor (the branch was rebased), say so and review the whole change.
+  In a follow-up:
+  - Check that each earlier Defect and chosen option is done, and report any
+    that isn't. When there is no earlier report in the conversation, skip
+    this.
+  - Review only the new commits. Code they don't touch isn't reviewed again,
+    even if an earlier round could have caught something in it. That's what
+    lets reviews converge.
+  - Give every finding an `origin` (see `references/findings.md`).
 - **audit**: the whole repository, or the named directory. Map it first:
   layout, entry points, main modules, and the surfaces people use. Then follow
   each lens's "Audit stage" section to choose scope. Don't read everything.
@@ -249,9 +266,10 @@ to its own verifier subagent with the finding and the files it cites.
      use the companion's severity only as a starting point. `/code-review`
      calls anything that isn't a code bug a `nit`, so a doc that states
      something false about the code comes in as a nit but is a Defect.
-     Usually: `important` → Defect; `pre_existing` → Defect, saying it
-     predates the change; `nit` → Improvement; a trade-off with more than
-     one reasonable answer → Decision.
+     Usually: `important` → Defect; `nit` → Improvement; a trade-off with
+     more than one reasonable answer → Decision. `pre_existing` follows the
+     rule for problems the change didn't create (`references/findings.md`,
+     noise rules).
    - `CONFIRMED` and `PLAUSIBLE` map to `confirmed` and `plausible`.
    - `/security-review` and the `claude-security` scan: each vulnerability →
      Defect, with its severity in the claim. For a scan with more than 5
@@ -300,7 +318,9 @@ to its own verifier subagent with the finding and the files it cites.
    out of it, even ones the findings support: they stay findings until the
    owner adopts them. A rule written into the charter turns every later
    mismatch into a Defect.
-8. Write the report in the layout from `references/findings.md`. Keep it
+8. Write the report in the layout from `references/findings.md`. In a change
+   review, end it with "Reviewed at `<sha>`", the commit reviewed, so a
+   follow-up can start from there. Keep it
    readable: lead with the summary, give each finding just enough evidence to
    stand on its own, and point to code as `file:line`. Keep decision options
    numbered 1, 2, 3 as the lenses give them, with 1 as proposed, and put a

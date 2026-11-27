@@ -52,6 +52,11 @@ Each finding has:
   other options ("option 2, plus…"), in tensions and in What's next.
 - `lean` (optional): which option the reviewer would pick, and why, in one
   sentence. It's advice, not a verdict.
+- `origin` (follow-up reviews only): `from a fix` (code or text added since
+  the last review), `missed earlier` (in the earlier diff, and an earlier
+  round could have caught it) or `pre-existing` (older than the change). It
+  shows whether the fixes need more care, the first round was too shallow,
+  or the scope is too wide.
 - `confidence`: `confirmed` (the evidence settles it) or `plausible` (the
   mechanism is real but depends on something unverified; say what would
   confirm it)
@@ -105,8 +110,10 @@ this order:
    save it. This comes first, because it shapes every later review. Name the
    inferred items that findings depend on, since those are the ones to settle
    first.
-2. **Defects**: fix them. Group the ones that can be fixed together, and
-   suggest a change review of the fix (`/quality-review <lenses> change`).
+2. **Defects**: fix them. Group the ones that can be fixed together. Suggest
+   a follow-up review only when a fix adds logic, and only for the lenses
+   it concerns (`/quality-review <lenses> change`, which picks up from
+   "Reviewed at"). Wording and comment fixes don't need one.
 3. **Decisions**: choose an option for each, or dismiss it with a reason so it
    isn't raised again. Name the ones to settle first. Suggest a plan review for
    any option that is a project of its own.
@@ -134,7 +141,10 @@ fixed before merging, that finding is a Defect, so reclassify it rather than
 calling an Improvement required.
 
 The steps follow the stage. In a change review, fixes and decisions come
-before merging. In a plan review, the plan is updated with the chosen
+before merging. When there are no Defects and no open Decisions, say so
+plainly as the first step: "Nothing blocks merging. The rest is optional,
+and another review isn't needed." Don't suggest another review for
+Improvements. In a plan review, the plan is updated with the chosen
 options, and a change review follows once the plan is implemented.
 
 Leave out empty sections. Order the findings within each section by cost, the
@@ -161,6 +171,12 @@ nobody touches.
 - Each review stands alone. Nothing records findings that were accepted but
   not done, so raise them again if they still apply.
 - Raise a pattern once, and list the other places it occurs.
+- **Stay inside the change.** A problem the change didn't create is a finding
+  only if the change makes it worse or newly depends on it. Otherwise give
+  it one line under "Not reviewed" ("pre-existing: the season start is
+  decided in five places; worth an issue"), not a Defect or Decision. This
+  includes `/code-review`'s `pre_existing` findings. Audits are the place
+  for the rest.
 - Leave correctness bugs to `/code-review`, vulnerabilities to
   `/security-review`, and line-level cleanup to `/simplify`. When a lens
   notices one in passing, it adds a single line under "Not reviewed" pointing
