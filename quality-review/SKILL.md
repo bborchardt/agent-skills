@@ -23,7 +23,8 @@ order. Read them as the user meant them, including plain words ("just docs
 and tests").
 
 - **`help`** (or `?`, or a question about how to use this skill): show
-  `references/help.md` as it is, and stop. Review nothing.
+  `references/help.md` as it is, with `<skill dir>` replaced by this
+  skill's directory, and stop. Review nothing.
 
 - **Lenses**: default `all`, which is every lens file plus both companion
   reviews (step 1b). Otherwise one or more of, separated by commas or

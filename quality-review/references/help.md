@@ -38,4 +38,4 @@ add `since <sha>` from the last report's "Reviewed at" line.
 **Charter**: a `REVIEW.md` at the repository root tells the review what
 matters for the project. `/quality-review audit` drafts one if there's none.
 
-The README has the details.
+Details are in the README: `<skill dir>/README.md`.
