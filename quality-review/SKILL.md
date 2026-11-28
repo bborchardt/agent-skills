@@ -33,10 +33,14 @@ and tests").
   Named lenses run only those, plus any companions named (`all,correctness`
   is the same as `all`). If a name matches nothing, list the lenses, groups
   and short forms, and stop.
-- **Stage**: `plan`, `change` or `audit`. If it's missing, infer it and say
-  so in one line: a plan file, plan mode plan, issue or design doc → `plan`;
-  a PR number, a branch, or a non-empty diff against the default branch →
-  `change`; a directory, or nothing to diff → `audit`.
+- **Stage**: `plan`, `change` or `audit`. An audit is expensive, so it
+  runs only when `audit` is said. Otherwise infer the stage and say so in
+  one line: a plan file, plan mode plan, issue or design doc → `plan`; a PR
+  number, a branch, or a non-empty diff against the default branch →
+  `change`. If there's nothing to review (no diff, or a directory as
+  target), say so and stop, suggesting `/quality-review audit` or
+  `/quality-review <dir> audit`, and that an audit costs more than a change
+  review.
 - **Target**: a PR number, a branch, a plan file, a directory. With none,
   the current branch.
 - **`since <sha>`**: optional, change stage only. A follow-up review of the

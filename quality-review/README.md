@@ -57,14 +57,15 @@ the tool to run.
 
 Everything is optional and can come in any order. With nothing, it reviews
 the current branch through every lens, with `/code-review` and
-`/security-review`.
+`/security-review`. An audit runs only when you say `audit`, since it costs
+far more than a change review.
 
 ```
 /quality-review 142
 /quality-review 142 docs,tests
 /quality-review 142 design full
 /quality-review docs/plans/export-formats.md complexity
-/quality-review src/cli ux
+/quality-review src/cli ux audit
 ```
 
 Lenses are all of them by default. Name some to run only those:
@@ -85,7 +86,7 @@ Naming lenses leaves out the companion reviews unless you name them too:
 | `change` | A diff, branch or PR | Before merging |
 | `audit` | Existing code | To see the cost already being paid, and to draft a charter |
 
-If the stage is left out, it's inferred from the target.
+If the stage is left out, it's inferred from the target: plan or change, never audit.
 
 For a plan review, the target is a file path or a GitHub issue number. With
 no target, the skill asks whether to use the plan in the conversation, a file

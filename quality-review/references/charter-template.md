@@ -2,7 +2,7 @@
 
 <!--
 Copy this file to the root of the project as REVIEW.md, or run an audit
-(`/quality-review all audit`) to get a draft inferred from the code. Review
+(`/quality-review audit`) to get a draft inferred from the code. Review
 lenses read it to learn what matters here.
 
 Each section stands alone. Lenses use the sections that are filled in, and
