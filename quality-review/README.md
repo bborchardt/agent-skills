@@ -52,7 +52,7 @@ the tool to run.
 ## Usage
 
 ```
-/quality-review <lens|all> [plan|change|audit] [target] [since <sha>]
+/quality-review <lens|all> [plan|change|audit] [target] [since <sha>] [quick]
 ```
 
 ```
@@ -77,12 +77,21 @@ about a feature works. The skill writes the plan up from it (decisions,
 rejected alternatives, open questions) and checks it with you before
 reviewing.
 
+**Quick reviews.** Add `quick` to trade thoroughness for cost. It checks the
+costly things in full (the charter, public interfaces, writes to outside
+systems, error handling, the README), samples the rest, runs no mutations,
+and runs `/code-review` and `/security-review` only if you name
+`correctness` or `security`. The report says what was sampled. Defects in
+the sampled parts can get through.
+
 **Follow-up reviews.** A change review ends with "Reviewed at `<sha>`". After
 you fix the findings, run the same review again in that conversation, or
 pass `since <sha>` in a new one. The follow-up covers only the new commits,
 checks the earlier defects are fixed, and labels each new finding as
 from a fix, missed earlier or pre-existing. Problems the change didn't
-create get one line, not a finding. What's next says when another review
+create get one line, not a finding. With `all`, a follow-up runs only the
+lenses that found something last time or whose area the new commits touch,
+and skips the companion reviews when the commits change only docs or tests. What's next says when another review
 isn't needed, so the rounds end.
 
 Every report ends with **What's next**: up to five steps, most important

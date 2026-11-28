@@ -1,7 +1,7 @@
 ---
 name: quality-review
 description: Advisory review of a plan, a change or a whole repository through quality lenses that the bug and security reviews don't cover - complexity versus value, architecture fit, human interfaces (UI, CLI, API, config, error messages), test suite quality, performance, documentation and comments, and operability (reliability, observability, compatibility, dependencies). Reports trade-offs as decisions for the user and never edits code. Use when the user asks whether a change or feature is worth its complexity, for a design or plan review, for a usability or interface consistency review, or for a quality audit of an existing codebase.
-argument-hint: "<lens|all> [plan|change|audit] [target] [since <sha>]"
+argument-hint: "<lens|all> [plan|change|audit] [target] [since <sha>] [quick]"
 ---
 
 # Quality review
@@ -20,7 +20,7 @@ as a plan passed to lens agents (step 4), are fine.
 
 ## 1. Parse the arguments
 
-`<lens|all> [stage] [target] [since <sha>]`
+`<lens|all> [stage] [target] [since <sha>] [quick]`
 
 - **Lens**: a file name in `references/lenses/` without `.md` (`complexity`,
   `architecture`, `human-interface`, `tests`, `performance`, `documentation`,
@@ -39,6 +39,9 @@ as a plan passed to lens agents (step 4), are fine.
   plan file, a directory).
 - **`since <sha>`**: optional, change stage only. Makes this a follow-up
   review of the commits after `<sha>` (step 3).
+- **`quick`**: optional. Trades thoroughness for cost: see "Quick reviews"
+  in `references/findings.md`. Say in the first line that this is a quick
+  review.
 
 ## 1b. Settle security and correctness coverage up front
 
@@ -63,7 +66,9 @@ Check whether the `claude-security` plugin is installed: its
 | plan | Not applicable | Nothing can run for you: the user starts `/claude-security:threat-model` themselves. Say so in one line. |
 
 Run only what was asked for: `correctness` alone doesn't bring in security,
-and `security` alone doesn't bring in correctness. `all` brings in both.
+and `security` alone doesn't bring in correctness. `all` brings in both,
+except in a quick review, where companions run only when `correctness` or
+`security` is named.
 
 Before starting, state the plan in one line, e.g. "Running 7 lenses, with
 /code-review and /security-review alongside, in one report." For an audit scan, say that it is long and runs many agents.
@@ -175,6 +180,15 @@ separately.
     `important` ones, with origin `missed earlier`. Drop the others, and
     count them in one line under "Companion reviews".
   - Give every finding an `origin` (see `references/findings.md`).
+  - **Run fewer lenses.** With `all`, run only the lenses that had findings
+    in the earlier report (when it's in the conversation), plus those whose
+    area the new commits touch: code for the design and runtime lenses, tests
+    for tests, docs and comments for documentation, user-facing text and
+    interfaces for human interface. List the rest under "Not reviewed" in one
+    line.
+  - **Skip companions the new commits don't need.** If they change only docs,
+    comments or tests, skip `/code-review` and `/security-review`, and say so
+    under "Companion reviews".
 - **audit**: the whole repository, or the named directory. Map it first:
   layout, entry points, main modules, and the surfaces people use. Then follow
   each lens's "Audit stage" section to choose scope. Don't read everything.
@@ -182,7 +196,9 @@ separately.
 ## 4. Run the lenses
 
 - **Skip lenses that have nothing to review**, e.g. human interface when no
-  user-facing surface is in scope. Record each skip under "Not reviewed".
+  user-facing surface is in scope. Record each skip under "Not reviewed". In
+  a quick review, also skip lenses whose area the change barely touches, e.g.
+  performance for a change to tests and docs.
 - **Group the lenses.** Each agent costs a large fixed amount just to start
   (tens of thousands of tokens), and lenses in the same area read the same
   code. So the lenses run in groups, not one agent each. A **small change**
@@ -216,7 +232,8 @@ separately.
     scratchpad and pass that path;
   - the stage, and the intent in a sentence or two.
 
-  Add no review instructions of your own: no experiments to run, no
+  In a quick review, tell each agent so, and point it to "Quick reviews" in
+  `references/findings.md`. Add no other review instructions of your own: no experiments to run, no
   mutations to try, no example counts. The lens files set what to check and
   how much to run, and extra instructions override their limits.
 

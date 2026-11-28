@@ -153,6 +153,26 @@ highest first. In an audit, cost includes how often it's paid: a burden on
 every change to a frequently changed module ranks above a larger one in code
 nobody touches.
 
+## Quick reviews
+
+A review run with `quick` trades thoroughness for cost. Apply the lenses as
+usual, with these changes:
+
+- **Check the costly things in full.** These are checked as thoroughly as
+  in a full review: the charter (`REVIEW.md`), public interfaces and stored
+  formats, anything that writes to an outside system or to shared data,
+  error handling and failure paths, security-relevant code, and the README.
+- **Sample the rest.** Internal comments, guides and other docs, internal
+  code with no outside effect: check a handful of each, the riskiest first.
+- **No experiments**, except one that settles whether a Defect is real. No
+  mutations.
+- **Say what was sampled**, in the summary ("checked all 12 charter claims,
+  sampled 10 of 30 guide claims") and in "Not reviewed", so the user knows
+  what a full review would still cover.
+
+Use it for routine changes. Defects in the sampled parts can get through,
+and follow-up reviews don't go back for them.
+
 ## Noise rules
 
 - **Check everything, report what fails.** In a change review, check all of
