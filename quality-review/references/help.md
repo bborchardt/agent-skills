@@ -11,7 +11,7 @@ all optional, in any order.
 | `/quality-review 340` | The same for PR 340 |
 | `/quality-review 340 docs,tests` | Only those lenses |
 | `/quality-review 340 full` | Checks everything instead of sampling. Costs more. |
-| `/quality-review plan.md` | Reviews a plan before code exists. With no file, it asks where the plan is. |
+| `/quality-review plan` | Reviews a plan before code exists. It asks whether the plan is in this conversation, a file or an issue; give a file or issue number to skip the question. |
 | `/quality-review audit` | Reviews the whole repository, or `<dir> audit` for part of it. Costs the most. |
 
 **Lenses**: all of them by default. Name some to run only those.
