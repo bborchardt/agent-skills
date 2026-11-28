@@ -9,7 +9,7 @@ people who use it will find it intuitive. This skill asks those questions.
 The reviews are advisory. Most of what they find is a trade-off, so they set
 out the costs and options and leave the decision to you.
 
-## Correctness and security aren't included
+## Correctness and security come from other reviews
 
 This skill doesn't look for bugs or vulnerabilities. Other tools do that
 better, so run them alongside it:
@@ -31,14 +31,14 @@ plugin is installed separately:
 For security checks while you write code, the `security-guidance` plugin adds
 hooks that check edits, each finished turn and each commit.
 
-When you name `security` or `correctness`, or run `all` with `full`, the
-skill also runs the matching companion reviews: `/code-review` and `/security-review` for a
+By default, and whenever you name `security` or `correctness`, the skill
+also runs the matching companion reviews: `/code-review` and `/security-review` for a
 change, and a `claude-security` scan for an audit. It says up front what it
 will run, starts them alongside the lenses, and folds their findings into
 the one report, with the same IDs and the same "What's next". `/code-review` always runs at `medium` effort. For a deeper bug
 review, run `/code-review high` (or another level) yourself. It asks only in two cases, both in audits:
 
-- **`all` with `full`, and the plugin installed**: a whole-repository security scan can
+- **All lenses, with the plugin installed**: a whole-repository security scan can
   cost far more than the lenses, so it asks first: run the scan alongside the
   lenses, after them, or not at all. Naming `security` explicitly skips this
   question and runs the scan alongside. Alongside is the better choice when
@@ -52,16 +52,32 @@ the tool to run.
 ## Usage
 
 ```
-/quality-review <lens|all> [plan|change|audit] [target] [since <sha>] [full]
+/quality-review [PR|branch|file|dir] [lenses] [plan|change|audit] [full] [since <sha>]
 ```
 
+Everything is optional and can come in any order. With nothing, it reviews
+the current branch through every lens, with `/code-review` and
+`/security-review`.
+
 ```
-/quality-review complexity plan docs/plans/export-formats.md
-/quality-review all change 142
-/quality-review all,correctness change 142
-/quality-review human-interface audit
-/quality-review all audit src/cli
+/quality-review 142
+/quality-review 142 docs,tests
+/quality-review 142 design full
+/quality-review docs/plans/export-formats.md complexity
+/quality-review src/cli ux
 ```
+
+Lenses are all of them by default. Name some to run only those:
+
+| Name | Runs |
+|---|---|
+| `design` | complexity, architecture |
+| `surfaces` | human-interface (`ux`), documentation (`docs`) |
+| `runtime` | tests, performance (`perf`), operability (`ops`) |
+| `correctness` (`bugs`), `security` | `/code-review`, `/security-review` |
+
+Naming lenses leaves out the companion reviews unless you name them too:
+`docs,bugs`.
 
 | Stage | Reviews | Use it |
 |---|---|---|
@@ -81,19 +97,17 @@ reviewing.
 **Standard and full reviews.** By default a review trades thoroughness for
 cost. It checks the costly things in full (the charter, public interfaces,
 writes to outside systems, error handling, the README), samples the rest,
-runs no mutations, runs all the lenses in one agent, and runs `/code-review`
-and `/security-review` only if you name `correctness` or `security`. The
-report says what was sampled, and defects in the sampled parts can get
-through. Add `full` for risky changes or a merge that matters: it checks
-everything, runs the lenses in parallel groups, and runs the companion
-reviews with `all`.
+runs no mutations, and runs all the lenses in one agent. The report says
+what was sampled, and defects in the sampled parts can get through. Add
+`full` for risky changes or a merge that matters: it checks everything and
+runs the lenses in parallel groups.
 
 **Follow-up reviews.** A change review ends with "Reviewed at `<sha>`". After
 you fix the findings, run the same review again in that conversation, or
 pass `since <sha>` in a new one. The follow-up covers only the new commits,
 checks the earlier defects are fixed, and labels each new finding as
 from a fix, missed earlier or pre-existing. Problems the change didn't
-create get one line, not a finding. With `all`, a follow-up runs only the
+create get one line, not a finding. With all lenses, a follow-up runs only the
 lenses that found something last time or whose area the new commits touch,
 and skips the companion reviews when the commits change only docs or tests. What's next says when another review
 isn't needed, so the rounds end.

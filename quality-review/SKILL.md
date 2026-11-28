@@ -1,7 +1,7 @@
 ---
 name: quality-review
 description: Advisory review of a plan, a change or a whole repository through quality lenses that the bug and security reviews don't cover - complexity versus value, architecture fit, human interfaces (UI, CLI, API, config, error messages), test suite quality, performance, documentation and comments, and operability (reliability, observability, compatibility, dependencies). Reports trade-offs as decisions for the user and never edits code. Use when the user asks whether a change or feature is worth its complexity, for a design or plan review, for a usability or interface consistency review, or for a quality audit of an existing codebase.
-argument-hint: "<lens|all> [plan|change|audit] [target] [since <sha>] [full]"
+argument-hint: "[PR|branch|file|dir] [design|surfaces|runtime|<lens>...] [plan|change|audit] [full] [since <sha>]"
 ---
 
 # Quality review
@@ -18,18 +18,27 @@ outside the repository are fine.
 
 ## 1. Parse the arguments
 
-`<lens|all> [stage] [target] [since <sha>] [full]`
+`[target] [lenses] [stage] [full] [since <sha>]`, all optional, in any
+order. Read them as the user meant them, including plain words ("just docs
+and tests").
 
-- **Lens**: a file name in `references/lenses/` without `.md`, several
-  separated by commas, or `all`. If a named lens doesn't exist, list the
-  ones that do and stop. `security` and `correctness` are accepted too: they
-  bring in the companion reviews (step 1b), at either depth. They combine
-  with `all`: `all,correctness` runs every lens plus `/code-review`.
+- **Lenses**: default `all`, which is every lens file plus both companion
+  reviews (step 1b). Otherwise one or more of, separated by commas or
+  spaces:
+  - a lens file name in `references/lenses/` without `.md`, or a short form:
+    `arch`, `ux` or `ui` (human-interface), `docs`, `perf`, `ops`
+  - a group from step 4: `design`, `surfaces`, `runtime`
+  - `correctness` (or `bugs`) and `security`: the companion reviews
+
+  Named lenses run only those, plus any companions named (`all,correctness`
+  is the same as `all`). If a name matches nothing, list the lenses, groups
+  and short forms, and stop.
 - **Stage**: `plan`, `change` or `audit`. If it's missing, infer it and say
   so in one line: a plan file, plan mode plan, issue or design doc → `plan`;
   a PR number, a branch, or a non-empty diff against the default branch →
   `change`; a directory, or nothing to diff → `audit`.
-- **Target**: optional. A PR number, a branch, a plan file, a directory.
+- **Target**: a PR number, a branch, a plan file, a directory. With none,
+  the current branch.
 - **`since <sha>`**: optional, change stage only. A follow-up review of the
   commits after `<sha>` (step 3).
 - **`full`**: optional. Without it the review is **standard**, trading
@@ -39,11 +48,11 @@ outside the repository are fine.
 ## 1b. Settle security and correctness coverage up front
 
 This review doesn't look for bugs or vulnerabilities. It runs companion
-reviews when `security` or `correctness` is named, or for `all` in a `full`
-review. Run only what was asked for: `correctness` doesn't bring in
-security, nor the other way round. In a standard review with `all`, say in
-one line that companions didn't run and how to add them. For other lens
-selections, skip this step.
+reviews for `all` (the default), at either depth, and when `correctness` or
+`security` is named. Run only what was asked for: `correctness` doesn't
+bring in security, nor the other way round. When lenses were named without
+companions, say in one line that correctness and security weren't covered,
+and skip the rest of this step.
 
 Settle what will run **before** reviewing, so a long run doesn't end with a
 gap the user didn't expect. The request is the permission: announce the
@@ -61,7 +70,7 @@ your list of skills.
 **When to ask** (audit only, at most once, with AskUserQuestion, combining
 what applies):
 
-- **`all` with `full`, plugin installed.** A whole-repository scan can take
+- **`all`, plugin installed.** A whole-repository scan can take
   far longer and use far more tokens than the lenses. Say so, and offer:
   - "Run it alongside the lenses" (first): its own questions come while the
     user is still there, and the run takes about as long as the scan alone.
