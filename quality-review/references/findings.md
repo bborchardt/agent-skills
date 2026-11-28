@@ -46,10 +46,11 @@ Each finding has:
   the count. A claim with no evidence isn't a finding.
 - `cost`: the concrete consequence, i.e. who pays, when and how much. This is
   the counterpart of `/code-review`'s `failure_scenario`.
-- `options` (decisions only): two to four choices, written as a numbered
-  list (`1.`, `2.`, `3.`), never lettered, with option 1 always the change
-  as proposed. Give each one's cost and what it
-  gives up. Refer to them by the same numbers everywhere: in the lean, in
+- `options` (decisions only): two to four choices, numbered 1, 2, 3, with
+  option 1 always the change as proposed. Give each one's cost and what it
+  gives up, option 1's included. In the report, write each as a bullet that
+  starts with its label (`- Option 1: …`), not as a Markdown numbered list:
+  the terminal shows a numbered list nested under a bullet as a, b, c. Refer to them by the same numbers everywhere: in the lean, in
   other options ("option 2, plus…"), in tensions and in What's next.
 - `lean` (optional): which option the reviewer would pick, and why, in one
   sentence. It's advice, not a verdict.
@@ -226,6 +227,9 @@ matters.
 - Each review stands alone. Nothing records findings that were accepted but
   not done, so raise them again if they still apply.
 - Raise a pattern once, and list the other places it occurs.
+- **"Not reviewed" lists only gaps and problems**: what wasn't checked, and
+  pre-existing problems worth an issue. Nothing that was checked and is
+  fine.
 - **Stay inside the change.** A problem the change didn't create is a finding
   only if the change makes it worse or newly depends on it. Otherwise give
   it one line under "Not reviewed" ("pre-existing: the season start is

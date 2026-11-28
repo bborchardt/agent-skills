@@ -266,7 +266,8 @@ findings, you can give each to its own verifier subagent.
    mismatch into a Defect.
 8. **Write the report** in the layout from `references/findings.md`: summary
    first, just enough evidence per finding to stand alone, code as
-   `file:line`. Decision options are numbered 1, 2, 3, never a, b, c, with 1
+   `file:line`. Decision options are bullets labeled `Option 1:`, `Option 2:`, never a
+   Markdown numbered list (the terminal letters a nested one), with 1
    as proposed and the recommendation in the lean, not a label. A change
    review ends with "Reviewed at `<sha>`".
 9. **Companion reviews**: one line each that ran, with what it covered and
