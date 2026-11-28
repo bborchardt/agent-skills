@@ -103,9 +103,11 @@ separately.
 
 ## 2. Gather context
 
-1. Read `references/findings.md` in full. Read a lens file only if you'll
-   apply that lens yourself (step 4). Lens agents read their own files, so
-   reading them here would pay for them twice.
+1. Read `references/findings.md` in full. Don't read the lens files here.
+   If you'll apply lenses yourself (step 4), run
+   `scripts/brief.sh <stage> <lens>[,<lens>...]` and read its output for
+   those lenses only. Lens agents run it themselves, so reading lenses here
+   would pay for them twice.
 2. Look for `REVIEW.md` at the repository root with the Read or Glob tool,
    not `ls`, which fails when the file is missing. If it exists, read it: it's
    the project's charter. Apply it section by section:
@@ -224,8 +226,11 @@ separately.
   so they run in parallel.
   **Pass paths and commands, not contents**: anything you write into an
   agent's prompt is paid for again as output, once per agent. Give each one:
-  - the absolute paths of its lens files and of `references/findings.md`,
-    to read in full;
+  - the command that prints its instructions, with the absolute path:
+    `<this skill's directory>/scripts/brief.sh <stage> <lens>[,<lens>...]`. It prints
+    the parts of `references/findings.md` that lenses use and each lens
+    file without the sections for other stages. Tell the agent to run it
+    once and read all of its output, not to read the files themselves;
   - where the charter is and how to apply it: the path of `REVIEW.md`, or
     the command for the base branch's copy (`git show <base>:REVIEW.md`),
     with the notes from step 2 on which sections apply. Or say there's none;
@@ -235,9 +240,9 @@ separately.
     scratchpad and pass that path;
   - the stage, and the intent in a sentence or two.
 
-  Tell each agent the depth (standard or `full`) and point it to "Review
-  depth" in `references/findings.md`. Add no other review instructions of your own: no experiments to run, no
-  mutations to try, no example counts. The lens files set what to check and
+  Tell each agent the depth (standard or `full`); "Review depth" in the
+  brief says what it means. Add no other review instructions of your own: no experiments to run, no
+  mutations to try, no example counts. The brief sets what to check and
   how much to run, and extra instructions override their limits.
 
   Tell each to apply every one of

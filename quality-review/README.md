@@ -126,6 +126,10 @@ ln -s ~/source/skills/quality-review ~/.claude/skills/quality-review
   project has none.
 - **Findings** (`references/findings.md`): one report format for every lens.
   It sorts findings into Defects, Decisions and Improvements.
+- **Brief** (`scripts/brief.sh <stage> <lenses>`): prints what a lens agent
+  reads, the parts of `findings.md` that lenses use and each lens file
+  without the other stages' sections, so agents don't carry text that
+  doesn't apply.
 
 ## Lenses
 
@@ -144,7 +148,8 @@ ln -s ~/source/skills/quality-review ~/.claude/skills/quality-review
 All lenses are drafts until they've been tried on real projects.
 
 To add a lens, create `references/lenses/<name>.md` with the same sections as
-the existing ones. The skill finds it by file name. Add it to a group in
+the existing ones, keeping the headings `## Plan stage`, `## Change stage` and
+`## Audit stage` exactly, since the brief script finds them by name. The skill finds it by file name. Add it to a group in
 `SKILL.md` step 4, so it shares an agent with the lenses closest to it.
 
 ## Ideas not tried yet
@@ -155,5 +160,3 @@ Ways to cut cost further, not yet tried:
   on the user's model for folding findings and writing the report. Plan
   reviews may need the stronger model.
 - A custom agent type with only the tools the lenses need.
-- Split `references/findings.md`, so lens agents read only the parts they
-  use (fields, kinds, noise rules), not the report layout.
