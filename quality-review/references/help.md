@@ -25,7 +25,8 @@ all optional, in any order.
 | `tests` | Would the tests catch a break? Are they reliable and fast? |
 | `perf` | Does it affect the performance that matters here? |
 | `ops` | Timeouts, failure handling, logging, compatibility, dependencies |
-| `bugs`, `security` | Run `/code-review` and `/security-review` |
+| `bugs` | Correctness bugs: runs `/code-review` |
+| `security` | Vulnerabilities: runs `/security-review` |
 
 Groups: `design` (complexity, arch), `surfaces` (ux, docs), `runtime`
 (tests, perf, ops).

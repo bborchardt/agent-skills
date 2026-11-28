@@ -76,7 +76,8 @@ Lenses are all of them by default. Name some to run only those:
 | `design` | complexity, architecture |
 | `surfaces` | human-interface (`ux`), documentation (`docs`) |
 | `runtime` | tests, performance (`perf`), operability (`ops`) |
-| `correctness` (`bugs`), `security` | `/code-review`, `/security-review` |
+| `correctness` (`bugs`) | `/code-review` |
+| `security` | `/security-review` |
 
 Naming lenses leaves out the companion reviews unless you name them too:
 `docs,bugs`.
