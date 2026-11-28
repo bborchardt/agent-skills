@@ -143,9 +143,13 @@ A skipped scan goes under "Not reviewed", with the command to run it.
 
   **Follow-up review**: when `since <sha>` was given, or this conversation
   has a report on the same change ending "Reviewed at `<sha>`". Say so in one
-  line, and review `git diff <sha>..HEAD`, or for a PR, `git fetch origin
+  line, and review `git diff <sha>` (commits since it, plus uncommitted
+  work), or for a PR, `git fetch origin
   pull/<n>/head` then `git diff <sha>..FETCH_HEAD`. If the sha isn't an
-  ancestor (rebased), say so and review the whole change. In a follow-up:
+  ancestor (rebased), say so and review the whole change. If the marker says
+  "plus uncommitted changes", git can't separate that work from what's new,
+  so the follow-up reviews it again: say so in the same line, and suggest
+  committing before a review next time. In a follow-up:
   - Check that each earlier Defect and chosen option is done, if the earlier
     report is in the conversation.
   - Review only the new commits, even if an earlier round could have caught
@@ -283,7 +287,9 @@ findings, you can give each to its own verifier subagent.
    `file:line`. Decision options are bullets labeled `Option 1:`, `Option 2:`, never a
    Markdown numbered list (the terminal letters a nested one), with 1
    as proposed and the recommendation in the lean, not a label. A change
-   review ends with "Reviewed at `<sha>`".
+   review ends with "Reviewed at `<sha>`", or "Reviewed at `<sha>` plus
+   uncommitted changes" when the diff included any, so a follow-up knows
+   those were already reviewed.
 9. **Companion reviews**: one line each that ran, with what it covered and
    how many findings it added ("/security-review: no vulnerabilities; the
    diff has no executable code"). If one failed or didn't start, say so and
