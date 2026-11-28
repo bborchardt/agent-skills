@@ -209,19 +209,8 @@ Write nothing until every review has finished, except answers to the user's
 questions. When one finishes early, say so in one line with no findings
 ("4 of 9 reviews done"): unverified findings can mislead.
 
-**Safety** when gathering evidence by running things:
-
-- Run only commands that read or act on local, disposable state: a local dev
-  server, a temporary directory, a test database.
-- Run the test suite only if it uses local state: check its config for
-  network services or credentials first. Time-box long suites, or run a
-  subset.
-- Modify code, e.g. for mutations, only in a disposable `git worktree` in a
-  temporary directory, removed afterwards. Never the user's working tree.
-- Never write to a shared, staging or production environment, run
-  destructive commands, or use real credentials.
-- If something needs setup you can't do safely, skip it, say so, and mark
-  the affected findings `plausible`.
+When you run things yourself, follow "Safety" in `references/findings.md`.
+The brief gives it to agents.
 
 ## 5. Verify
 

@@ -4,11 +4,10 @@ Asks whether the parts of the system that people touch are intuitive,
 consistent and easy to use, whatever form they take: a screen, a command line,
 an API or an error message.
 
-Every project has a human interface, even one with no UI. A library's
-function names, a CLI's flags, an HTTP API's error responses and a config
-file's keys are all read and used by people. They share the same goals: do the
-expected thing, look like their neighbors, say what's happening, and help
-recover from mistakes.
+Every project has one, even with no UI: function names, CLI flags, API
+errors and config keys are all used by people, and share the same goals.
+They do the expected thing, look like their neighbors, say what's happening,
+and help recover from mistakes.
 
 ## Surfaces
 
@@ -177,9 +176,6 @@ Use the interface instead of only reading the code:
   Lighthouse if the project has one.
 - **Consistency**: grep for the sibling commands, fields or components and
   quote both sides of the mismatch.
-
-If running something isn't possible, say what wasn't exercised and mark the
-findings `plausible`.
 
 ## When to report
 

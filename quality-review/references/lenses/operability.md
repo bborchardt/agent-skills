@@ -4,10 +4,9 @@ Asks whether the software keeps working when things around it fail, whether
 anyone can tell when it doesn't, and whether it can be changed and released
 safely.
 
-Code that is correct on the happy path can still be hard to live with. It
-hangs on a slow dependency, fails silently, fills a disk, breaks clients on
-upgrade, or ships a migration nobody can roll back. This lens covers
-four areas:
+Code that is correct on the happy path can still hang on a slow dependency,
+fail silently, break clients on upgrade, or ship a migration nobody can roll
+back. This lens covers four areas:
 
 - **reliability**: behaving well under failure
 - **observability**: being able to see what's happening

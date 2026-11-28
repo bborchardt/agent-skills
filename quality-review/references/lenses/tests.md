@@ -4,11 +4,10 @@ Asks whether the test suite gives real confidence at a reasonable cost: whether
 it covers the risky behavior, would fail when that behavior breaks, stays
 reliable, and runs fast enough for people to run it.
 
-Coverage numbers say which lines ran, not whether a test would notice if they
-did the wrong thing. A suite can have high coverage and still miss bugs,
-because its tests check details that don't matter or don't check anything at
-all. A slow or flaky suite gets skipped, rerun until it passes, or ignored.
-This lens looks at the suite as a tool developers have to trust and use.
+Coverage says which lines ran, not whether a test would notice them doing
+the wrong thing. A slow or flaky suite gets skipped, rerun until it passes,
+or ignored. This lens treats the suite as a tool developers have to trust
+and use.
 
 ## What makes a test good
 
@@ -98,8 +97,8 @@ that a suite run locally should finish in a few minutes.
 
 ## Audit stage
 
-1. **Measure the suite**, if it can run safely on local state (see the skill's
-   safety rules). Record:
+1. **Measure the suite**, if it can run safely on local state (see "Safety" in
+   the findings format). Record:
    - total runtime, and the slowest tests (`pytest --durations=20`,
      `go test -json`, the runner's timing report);
    - the coverage report, if the project already has coverage tooling.
@@ -114,9 +113,8 @@ that a suite run locally should finish in a few minutes.
 5. **Spot-check sensitivity with mutations.** For three to five important
    functions, make a small deliberate bug, such as flipping a condition,
    changing a boundary or skipping a call, and run the test files that cover
-   it, not the whole suite. A mutation no
-   test catches is a gap. Do this **only in a disposable copy** of the
-   repository, never in the user's working tree.
+   it, not the whole suite, in a disposable worktree. A mutation no test
+   catches is a gap.
 6. **Look for tests that aren't running**: skipped or disabled tests, tests
    excluded from CI, and test files the runner never picks up.
 

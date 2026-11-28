@@ -20,7 +20,7 @@ ref="$(cd "$(dirname "$0")/.." && pwd)/references"
 # are for the session that writes the report.
 awk '
   /^## / {
-    keep = ($0 ~ /^## (Stages|Kinds of finding|Fields|Not reviewed|Review depth|Noise rules)$/)
+    keep = ($0 ~ /^## (Stages|Kinds of finding|Fields|Not reviewed|Safety|Review depth|Noise rules)$/)
   }
   NR == 1 || keep
 ' "$ref/findings.md"

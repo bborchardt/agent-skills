@@ -153,6 +153,23 @@ highest first. In an audit, cost includes how often it's paid: a burden on
 every change to a frequently changed module ranks above a larger one in code
 nobody touches.
 
+## Safety
+
+Lenses gather evidence by running things: `--help`, the app, endpoints,
+tests. Keep it safe:
+
+- Run only commands that read or act on local, disposable state: a local dev
+  server, a temporary directory, a test database.
+- Run the test suite only if it uses local state: check its config for
+  network services or credentials first. Time-box long suites, or run a
+  subset.
+- Modify code, e.g. for mutations, only in a disposable `git worktree` in a
+  temporary directory, removed afterwards. Never the user's working tree.
+- Never write to a shared, staging or production environment, run
+  destructive commands, or use real credentials.
+- If something needs setup you can't do safely, skip it, say so, and mark
+  the affected findings `plausible`.
+
 ## Review depth
 
 A review is **standard** unless it was run with `full`. A `full` review

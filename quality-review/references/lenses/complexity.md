@@ -4,10 +4,9 @@ Asks whether a change is worth what it adds to the project's lasting cost of
 understanding and change, and whether a cheaper option gives most of the same
 benefit.
 
-A request that feels small to the person asking can leave the project
-permanently harder to work on: one more option to support, one more concept
-to learn, one more place that must change in step with another. This lens
-makes that cost visible before it's accepted.
+A small request can leave the project permanently harder to work on: one
+more option to support, concept to learn, or place that must change in step
+with another. This lens makes that cost visible before it's accepted.
 
 ## What counts as complexity
 

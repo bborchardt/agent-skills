@@ -4,10 +4,9 @@ Asks whether a change affects the performance that matters for this project,
 and whether any optimization is worth the complexity it adds.
 
 Most code doesn't need to be fast. Performance matters on a few paths: what
-users wait for, jobs that run long or often, and whatever drives cost. This
-lens finds those paths first and spends its attention there. It weighs every
-speedup against what it costs to keep: a cache, a parallel pipeline or a
-hand-tuned loop is complexity that has to earn its place.
+users wait for, jobs that run long or often, and whatever drives cost. Find
+those first. Weigh every speedup against what it costs to keep: a cache or a
+parallel pipeline is complexity that has to earn its place.
 
 ## What performance means
 
@@ -44,6 +43,24 @@ Where the charter doesn't cover these sections, treat the paths behind the READM
 leave everything else alone unless the problem is severe (for example,
 quadratic work on data that grows).
 
+## Patterns to check
+
+- **Algorithmic cost at realistic sizes**: nested loops over growing data,
+  repeated linear searches, sorting inside loops
+- **I/O patterns**: N+1 queries, calls in a loop that could be batched,
+  independent calls awaited one after another, missing pagination, fetching
+  whole records to use one field
+- **Critical path**: work added to startup, page load or a request that could
+  be deferred, done lazily or done in the background
+- **Blocking**: synchronous I/O or heavy computation on a UI thread or event
+  loop
+- **Size**: payloads, bundles, images, and dependency weight in client-side
+  code
+- **Caching**: whether a new cache is justified, bounded, invalidated
+  correctly, and measured
+- **Regressions**: changes in existing benchmark results, if the project has
+  benchmarks
+
 ## Plan stage
 
 1. **Which performance-relevant paths does the plan touch?** If none, say so
@@ -61,23 +78,8 @@ quadratic work on data that grows).
 
 ## Change stage
 
-Look first at the hot paths, using the charter or the main tasks, and check:
-
-- **Algorithmic cost at realistic sizes**: nested loops over growing data,
-  repeated linear searches, sorting inside loops
-- **I/O patterns**: N+1 queries, calls in a loop that could be batched,
-  independent calls awaited one after another, missing pagination, fetching
-  whole records to use one field
-- **Critical path**: work added to startup, page load or a request that could
-  be deferred, done lazily or done in the background
-- **Blocking**: synchronous I/O or heavy computation on a UI thread or event
-  loop
-- **Size**: payloads, bundles, images, and dependency weight in client-side
-  code
-- **Caching**: whether a new cache is justified, bounded, invalidated
-  correctly, and measured
-- **Regressions**: changes in existing benchmark results, if the project has
-  benchmarks
+Look first at the hot paths, using the charter or the main tasks, and check
+them for the patterns above.
 
 Check each performance claim the change makes ("faster", "no overhead",
 "halves the queries") against a measurement or the code. A claim with no
@@ -97,7 +99,7 @@ finding.
    - existing benchmarks
    - query plans for the main queries (`EXPLAIN`)
    - client bundle size, using the build's own report
-3. **Check the hot paths** for the patterns in Change stage.
+3. **Check the hot paths** for the patterns above.
 4. **Check that the critical paths are protected.** Is there any benchmark,
    budget or test that would notice a regression?
 

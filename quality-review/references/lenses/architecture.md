@@ -3,12 +3,10 @@
 Asks whether a change fits the project's overall design, or stretches or breaks
 it, and whether the design itself needs to change to accommodate it.
 
-A codebase stays understandable when its parts have clear responsibilities and
-there is one way to do each kind of thing. Each change that works around the
-design instead of through it makes the next workaround easier and the design
-harder to see. This lens checks that a change keeps the design coherent. When
-it can't, the lens makes changing the design a deliberate choice instead of an
-accident.
+Each change that works around the design instead of through it makes the
+next workaround easier and the design harder to see. This lens checks that a
+change keeps the design coherent, and when it can't, makes changing the
+design a deliberate choice instead of an accident.
 
 ## What counts as architecture
 
@@ -39,9 +37,20 @@ accident.
 - **Architecture**: the parts, the dependency rules and links to design docs.
 - **Accepted decisions**: deliberate exceptions to the design.
 
-Where the charter doesn't cover these sections, infer the design from the code (see Audit stage) and treat the
+Where the charter doesn't cover these sections, infer the design from the code and treat the
 structure most of the code follows as the intended one. Say that it was
 inferred.
+
+## Options for a stretch or a break
+
+- **Reshape the feature** so it fits, and say what it gives up.
+- **Build it differently** within the current design. Often the request is
+  fine and the planned approach is what doesn't fit.
+- **Evolve the design on purpose**: change the boundary or the mechanism,
+  update the design doc and the charter, and plan the migration of existing
+  code.
+- **Accept an exception**: record it in the charter's accepted decisions,
+  with the reason.
 
 ## Plan stage
 
@@ -60,15 +69,7 @@ before code depends on it.
      boundary, or a second mechanism next to the existing one.
    - **Breaks**: it can't be built without violating a dependency rule or
      ownership.
-4. **For a stretch or a break, set out the options:**
-   - **Reshape the feature** so it fits, and say what it gives up.
-   - **Build it differently** within the current design. Often the request is
-     fine and the planned approach is what doesn't fit.
-   - **Evolve the design on purpose**: change the boundary or the mechanism,
-     update the design doc and the charter, and plan the migration of existing
-     code.
-   - **Accept an exception**: record it in the charter's accepted decisions,
-     with the reason.
+4. **For a stretch or a break, set out the options** below.
 5. **Check for repeated stretches.** If this is the third workaround in the
    same place, the design probably no longer matches the problem. Say so: that
    is a finding in itself.
@@ -130,7 +131,7 @@ before code depends on it.
   charter or a design doc states, introduces a cycle, or breaks data ownership
   without a decision behind it.
 - **Decision**: the change stretches the design, adds a second mechanism, or
-  shows that the design needs to evolve. Options come from plan stage step 4.
+  shows that the design needs to evolve. Options come from "Options for a stretch or a break".
 - **Improvement**: placement or naming that is slightly off but harmless.
 
 Don't report a deviation from a design the code itself doesn't follow. If most

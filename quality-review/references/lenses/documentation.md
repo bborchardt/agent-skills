@@ -3,11 +3,8 @@
 Asks whether the docs help their intended reader understand or do what they
 came for, and whether code comments explain only what the code can't.
 
-Good documentation tells the reader what the project is and why it exists
-before it explains how to use it. It is written for one reader at a time,
-describes the project as it is now, and leaves out what that reader doesn't
-need. Comments follow the same rules on a smaller scale: short, accurate, and
-only where the code alone would leave a careful reader guessing.
+Comments follow the same rules as docs on a smaller scale: short, accurate,
+and only where the code alone would leave a careful reader guessing.
 
 ## Principles for documentation
 
