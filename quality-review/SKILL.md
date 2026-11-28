@@ -15,7 +15,8 @@ This review is **advisory**. Don't edit, fix, commit or post anything. Most
 findings are trade-offs, and the user decides what to act on. The only files
 you may write are `REVIEW.md`, to save a draft charter or record a dismissed
 finding (step 7), and a plan write-up from the conversation (step 3), each
-only when the user asks for it.
+only when the user asks for it. Temporary files outside the repository, such
+as a plan passed to lens agents (step 4), are fine.
 
 ## 1. Parse the arguments
 
@@ -95,7 +96,9 @@ separately.
 
 ## 2. Gather context
 
-1. Read `references/findings.md` and each selected lens file in full.
+1. Read `references/findings.md` in full. Read a lens file only if you'll
+   apply that lens yourself (step 4). Lens agents read their own files, so
+   reading them here would pay for them twice.
 2. Look for `REVIEW.md` at the repository root with the Read or Glob tool,
    not `ls`, which fails when the file is missing. If it exists, read it: it's
    the project's charter. Apply it section by section:
@@ -182,7 +185,11 @@ separately.
   user-facing surface is in scope. Record each skip under "Not reviewed".
 - **Group the lenses.** Each agent costs a large fixed amount just to start
   (tens of thousands of tokens), and lenses in the same area read the same
-  code. So the lenses run in three groups, not one agent each:
+  code. So the lenses run in groups, not one agent each. A **small change**
+  (under about 150 changed lines by `git diff --shortstat` or
+  `gh pr view <n> --json additions,deletions`, not counting lockfiles and
+  generated files) runs all its lenses in one agent. Anything larger uses three
+  groups:
 
   | Group | Lenses |
   |---|---|
@@ -192,11 +199,24 @@ separately.
 
   A lens file not in this table joins the group closest to its subject.
 - **Only one group has lenses to run**: run them yourself, no agent.
-- **Several groups**: if the Agent tool is available, start one subagent per
-  group with lenses to run, all in one message so they run in parallel. Give
-  each one: the full text of its lens files and of `references/findings.md`,
-  the charter (or a note that there is none), the stage, the target (diff,
-  plan text or audit scope), and the intent. Tell each to apply every one of
+- **Several groups, or a small change with lenses from more than one
+  group**: if the Agent tool is available, start one subagent per group
+  with lenses to run, or a single one for a small change, all in one
+  message so they run in parallel.
+  **Pass paths and commands, not contents**: anything you write into an
+  agent's prompt is paid for again as output, once per agent. Give each one:
+  - the absolute paths of its lens files and of `references/findings.md`,
+    to read in full;
+  - where the charter is and how to apply it: the path of `REVIEW.md`, or
+    the command for the base branch's copy (`git show <base>:REVIEW.md`),
+    with the notes from step 2 on which sections apply. Or say there's none;
+  - the command that produces the target, e.g. `gh pr diff 330` or
+    `git diff dd5b132..FETCH_HEAD`, or the audit scope. A plan from the
+    conversation exists only here: write it once to a file in the
+    scratchpad and pass that path;
+  - the stage, and the intent in a sentence or two.
+
+  Tell each to apply every one of
   its lenses in full, one after another, and to return for each lens its
   findings in the findings format, capped at 5, and a count of what it
   checked ("checked 23 claims; 2 are wrong"). Tell it to make no edits.
