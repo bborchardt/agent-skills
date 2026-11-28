@@ -161,7 +161,8 @@ nobody touches.
   ("no behavior change", "faster", "needed by the importer"). A check that
   passes isn't a finding. Say in the summary how much you checked ("checked
   23 claims; 2 are wrong"), so the user can see the coverage without a list
-  of things that were fine.
+  of things that were fine. Reading is exhaustive; experiments aren't. Running
+  code, mutations and test runs stay within each lens's own limits.
 - The cap is a limit, not a target. A lens with nothing worth reporting
   reports nothing.
 

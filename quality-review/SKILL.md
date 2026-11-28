@@ -216,6 +216,10 @@ separately.
     scratchpad and pass that path;
   - the stage, and the intent in a sentence or two.
 
+  Add no review instructions of your own: no experiments to run, no
+  mutations to try, no example counts. The lens files set what to check and
+  how much to run, and extra instructions override their limits.
+
   Tell each to apply every one of
   its lenses in full, one after another, and to return for each lens its
   findings in the findings format, capped at 5, and a count of what it

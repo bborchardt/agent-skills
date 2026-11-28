@@ -92,7 +92,9 @@ that a suite run locally should finish in a few minutes.
    a review. Use at most three, on the riskiest new behavior, and only where
    reading the tests leaves it unclear whether they would catch a bug. Use
    one disposable worktree for all of them. Run only the test files that
-   cover the mutated code, not the whole suite.
+   cover the mutated code, not the whole suite. The limit holds even when
+   the PR claims its tests catch a list of mutations: check that claim by
+   reading the tests, and mutate at most three of the riskiest to confirm.
 
 ## Audit stage
 
