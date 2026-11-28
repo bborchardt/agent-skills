@@ -61,6 +61,7 @@ the current branch through every lens, with `/code-review` and
 far more than a change review.
 
 ```
+/quality-review help
 /quality-review 142
 /quality-review 142 docs,tests
 /quality-review 142 design full

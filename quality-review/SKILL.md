@@ -1,7 +1,7 @@
 ---
 name: quality-review
 description: Advisory review of a plan, a change or a whole repository through quality lenses that the bug and security reviews don't cover - complexity versus value, architecture fit, human interfaces (UI, CLI, API, config, error messages), test suite quality, performance, documentation and comments, and operability (reliability, observability, compatibility, dependencies). Reports trade-offs as decisions for the user and never edits code. Use when the user asks whether a change or feature is worth its complexity, for a design or plan review, for a usability or interface consistency review, or for a quality audit of an existing codebase.
-argument-hint: "[PR|branch|file|dir] [design|surfaces|runtime|<lens>...] [plan|change|audit] [full] [since <sha>]"
+argument-hint: "[help] [PR|branch|file|dir] [design|surfaces|runtime|<lens>...] [plan|change|audit] [full] [since <sha>]"
 ---
 
 # Quality review
@@ -21,6 +21,9 @@ outside the repository are fine.
 `[target] [lenses] [stage] [full] [since <sha>]`, all optional, in any
 order. Read them as the user meant them, including plain words ("just docs
 and tests").
+
+- **`help`** (or `?`, or a question about how to use this skill): show
+  `references/help.md` as it is, and stop. Review nothing.
 
 - **Lenses**: default `all`, which is every lens file plus both companion
   reviews (step 1b). Otherwise one or more of, separated by commas or
