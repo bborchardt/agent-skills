@@ -1,7 +1,7 @@
 ---
 name: quality-review
 description: Advisory review of a plan, a change or a whole repository through quality lenses that the bug and security reviews don't cover - complexity versus value, architecture fit, human interfaces (UI, CLI, API, config, error messages), test suite quality, performance, documentation and comments, and operability (reliability, observability, compatibility, dependencies). Reports trade-offs as decisions for the user and never edits code. Use when the user asks whether a change or feature is worth its complexity, for a design or plan review, for a usability or interface consistency review, or for a quality audit of an existing codebase.
-argument-hint: "<lens|all> [plan|change|audit] [target] [since <sha>] [quick]"
+argument-hint: "<lens|all> [plan|change|audit] [target] [since <sha>] [full]"
 ---
 
 # Quality review
@@ -20,7 +20,7 @@ as a plan passed to lens agents (step 4), are fine.
 
 ## 1. Parse the arguments
 
-`<lens|all> [stage] [target] [since <sha>] [quick]`
+`<lens|all> [stage] [target] [since <sha>] [full]`
 
 - **Lens**: a file name in `references/lenses/` without `.md` (`complexity`,
   `architecture`, `human-interface`, `tests`, `performance`, `documentation`,
@@ -39,15 +39,16 @@ as a plan passed to lens agents (step 4), are fine.
   plan file, a directory).
 - **`since <sha>`**: optional, change stage only. Makes this a follow-up
   review of the commits after `<sha>` (step 3).
-- **`quick`**: optional. Trades thoroughness for cost: see "Quick reviews"
-  in `references/findings.md`. Say in the first line that this is a quick
-  review.
+- **`full`**: optional. Without it, the review is a standard one, which
+  trades thoroughness for cost. `full` checks everything the lens files ask
+  for. See "Review depth" in `references/findings.md`. Say in the first
+  line which depth this is.
 
 ## 1b. Settle security and correctness coverage up front
 
 This review doesn't look for bugs or vulnerabilities itself. Instead, it runs
-companion reviews when they're asked for: when the lens is `all`, or `security`
-or `correctness` is named. Settle what will run **before** any reviewing
+companion reviews when they're asked for: when `security` or `correctness` is
+named, or the lens is `all` in a `full` review. Settle what will run **before** any reviewing
 starts, so a long run doesn't end with a gap the user didn't expect. For any
 other lens selection, skip this step.
 
@@ -66,9 +67,10 @@ Check whether the `claude-security` plugin is installed: its
 | plan | Not applicable | Nothing can run for you: the user starts `/claude-security:threat-model` themselves. Say so in one line. |
 
 Run only what was asked for: `correctness` alone doesn't bring in security,
-and `security` alone doesn't bring in correctness. `all` brings in both,
-except in a quick review, where companions run only when `correctness` or
-`security` is named.
+and `security` alone doesn't bring in correctness. In a `full` review,
+`all` brings in both. In a standard review, companions run only when
+`correctness` or `security` is named: say in one line that they didn't run
+and how to add them.
 
 Before starting, state the plan in one line, e.g. "Running 7 lenses, with
 /code-review and /security-review alongside, in one report." For an audit scan, say that it is long and runs many agents.
@@ -76,7 +78,7 @@ Before starting, state the plan in one line, e.g. "Running 7 lenses, with
 **When to ask** (audit stage only). Ask at most once, with the AskUserQuestion
 tool, combining what applies:
 
-- **`all`, plugin installed: confirm the scan.** A `claude-security` scan of a
+- **`all` with `full`, plugin installed: confirm the scan.** A `claude-security` scan of a
   whole repository maps its architecture, searches every component and has
   each finding checked by an independent agent, so it can take far longer and
   use far more tokens than the lenses. Say so, and offer:
@@ -197,15 +199,16 @@ separately.
 
 - **Skip lenses that have nothing to review**, e.g. human interface when no
   user-facing surface is in scope. Record each skip under "Not reviewed". In
-  a quick review, also skip lenses whose area the change barely touches, e.g.
-  performance for a change to tests and docs.
+  a standard review, also skip lenses whose area the change barely touches,
+  e.g. performance for a change to tests and docs.
 - **Group the lenses.** Each agent costs a large fixed amount just to start
   (tens of thousands of tokens), and lenses in the same area read the same
   code. So the lenses run in groups, not one agent each. A **small change**
   (under about 150 changed lines by `git diff --shortstat` or
   `gh pr view <n> --json additions,deletions`, not counting lockfiles and
-  generated files) runs all its lenses in one agent. Anything larger uses three
-  groups:
+  generated files) runs all its lenses in one agent, and so does a standard
+  review of any size: sampling keeps its reading small enough for one
+  agent's context. A larger `full` review uses three groups:
 
   | Group | Lenses |
   |---|---|
@@ -215,10 +218,10 @@ separately.
 
   A lens file not in this table joins the group closest to its subject.
 - **Only one group has lenses to run**: run them yourself, no agent.
-- **Several groups, or a small change with lenses from more than one
-  group**: if the Agent tool is available, start one subagent per group
-  with lenses to run, or a single one for a small change, all in one
-  message so they run in parallel.
+- **Lenses from more than one group**: if the Agent tool is available,
+  start one subagent for a standard review or a small change. For a larger
+  `full` review, start one per group with lenses to run, all in one message
+  so they run in parallel.
   **Pass paths and commands, not contents**: anything you write into an
   agent's prompt is paid for again as output, once per agent. Give each one:
   - the absolute paths of its lens files and of `references/findings.md`,
@@ -232,8 +235,8 @@ separately.
     scratchpad and pass that path;
   - the stage, and the intent in a sentence or two.
 
-  In a quick review, tell each agent so, and point it to "Quick reviews" in
-  `references/findings.md`. Add no other review instructions of your own: no experiments to run, no
+  Tell each agent the depth (standard or `full`) and point it to "Review
+  depth" in `references/findings.md`. Add no other review instructions of your own: no experiments to run, no
   mutations to try, no example counts. The lens files set what to check and
   how much to run, and extra instructions override their limits.
 
@@ -244,7 +247,7 @@ separately.
   Start them in the background, so the companion reviews can start while
   they run. Without the Agent tool, run the lenses one after another
   yourself.
-- **Large doc changes**: when the diff changes more than about 200 lines of
+- **Large doc changes** (`full` only; a standard review samples docs): when the diff changes more than about 200 lines of
   docs and comments, give documentation its own agent, apart from the
   Surfaces group, so it has room to check every claim. Split it by file only
   past about 600 lines: each extra agent costs as much to start as the

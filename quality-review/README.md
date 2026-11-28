@@ -31,14 +31,14 @@ plugin is installed separately:
 For security checks while you write code, the `security-guidance` plugin adds
 hooks that check edits, each finished turn and each commit.
 
-When you run `all`, or name `security` or `correctness`, the skill also runs
-the matching companion reviews: `/code-review` and `/security-review` for a
+When you name `security` or `correctness`, or run `all` with `full`, the
+skill also runs the matching companion reviews: `/code-review` and `/security-review` for a
 change, and a `claude-security` scan for an audit. It says up front what it
 will run, starts them alongside the lenses, and folds their findings into
 the one report, with the same IDs and the same "What's next". `/code-review` always runs at `medium` effort. For a deeper bug
 review, run `/code-review high` (or another level) yourself. It asks only in two cases, both in audits:
 
-- **`all` with the plugin installed**: a whole-repository security scan can
+- **`all` with `full`, and the plugin installed**: a whole-repository security scan can
   cost far more than the lenses, so it asks first: run the scan alongside the
   lenses, after them, or not at all. Naming `security` explicitly skips this
   question and runs the scan alongside. Alongside is the better choice when
@@ -52,7 +52,7 @@ the tool to run.
 ## Usage
 
 ```
-/quality-review <lens|all> [plan|change|audit] [target] [since <sha>] [quick]
+/quality-review <lens|all> [plan|change|audit] [target] [since <sha>] [full]
 ```
 
 ```
@@ -77,12 +77,15 @@ about a feature works. The skill writes the plan up from it (decisions,
 rejected alternatives, open questions) and checks it with you before
 reviewing.
 
-**Quick reviews.** Add `quick` to trade thoroughness for cost. It checks the
-costly things in full (the charter, public interfaces, writes to outside
-systems, error handling, the README), samples the rest, runs no mutations,
-and runs `/code-review` and `/security-review` only if you name
-`correctness` or `security`. The report says what was sampled. Defects in
-the sampled parts can get through.
+**Standard and full reviews.** By default a review trades thoroughness for
+cost. It checks the costly things in full (the charter, public interfaces,
+writes to outside systems, error handling, the README), samples the rest,
+runs no mutations, runs all the lenses in one agent, and runs `/code-review`
+and `/security-review` only if you name `correctness` or `security`. The
+report says what was sampled, and defects in the sampled parts can get
+through. Add `full` for risky changes or a merge that matters: it checks
+everything, runs the lenses in parallel groups, and runs the companion
+reviews with `all`.
 
 **Follow-up reviews.** A change review ends with "Reviewed at `<sha>`". After
 you fix the findings, run the same review again in that conversation, or
@@ -143,3 +146,14 @@ All lenses are drafts until they've been tried on real projects.
 To add a lens, create `references/lenses/<name>.md` with the same sections as
 the existing ones. The skill finds it by file name. Add it to a group in
 `SKILL.md` step 4, so it shares an agent with the lenses closest to it.
+
+## Ideas not tried yet
+
+Ways to cut cost further, not yet tried:
+
+- Run the lens agent on a cheaper model (Sonnet), keeping the main session
+  on the user's model for folding findings and writing the report. Plan
+  reviews may need the stronger model.
+- A custom agent type with only the tools the lenses need.
+- Split `references/findings.md`, so lens agents read only the parts they
+  use (fields, kinds, noise rules), not the report layout.

@@ -153,10 +153,12 @@ highest first. In an audit, cost includes how often it's paid: a burden on
 every change to a frequently changed module ranks above a larger one in code
 nobody touches.
 
-## Quick reviews
+## Review depth
 
-A review run with `quick` trades thoroughness for cost. Apply the lenses as
-usual, with these changes:
+A review is **standard** unless it was run with `full`. A `full` review
+applies the lens files as written. A standard review trades thoroughness for
+cost, so it changes them as follows, overriding any "check every" or "not a
+sample" in a lens file for the parts it samples:
 
 - **Check the costly things in full.** These are checked as thoroughly as
   in a full review: the charter (`REVIEW.md`), public interfaces and stored
@@ -170,21 +172,35 @@ usual, with these changes:
   sampled 10 of 30 guide claims") and in "Not reviewed", so the user knows
   what a full review would still cover.
 
-Use it for routine changes. Defects in the sampled parts can get through,
-and follow-up reviews don't go back for them.
+Defects in the sampled parts can get through, and follow-up reviews don't
+go back for them. Run `full` for risky changes, or before a merge that
+matters.
 
 ## Noise rules
 
-- **Check everything, report what fails.** In a change review, check all of
-  what the diff adds in your lens's area, not a sample; sampling is for
-  audits. That includes claims the PR description and commit messages make
+- **Check everything, report what fails.** In a `full` change review,
+  check all of what the diff adds in your lens's area, not a sample. A
+  standard review samples as "Review depth" says. That includes claims the PR description and commit messages make
   ("no behavior change", "faster", "needed by the importer"). A check that
   passes isn't a finding. Say in the summary how much you checked ("checked
   23 claims; 2 are wrong"), so the user can see the coverage without a list
   of things that were fine. Reading is exhaustive; experiments aren't. Running
   code, mutations and test runs stay within each lens's own limits.
-- The cap is a limit, not a target. A lens with nothing worth reporting
-  reports nothing.
+- **Report only what would change what the user does.** Before keeping a
+  finding, name its consequence: who is affected, how, and when. If you
+  can't name one ("could be cleaner", "might confuse someone"), drop it.
+  Then ask whether a careful maintainer, knowing the project's priorities,
+  would fix it or knowingly accept it because of this finding. If they'd
+  shrug, drop it.
+  - A `plausible` finding needs a high cost if true. One with a small cost
+    is dropped, not reported with a hedge.
+  - An Improvement needs a concrete payoff: a cost that recurs, a likely
+    mistake, or a reader misled. Wording preferences, alternative styles
+    and "consider" suggestions don't qualify.
+  - An edge case is reported only if it's likely to happen or costly when
+    it does, and the fix is in proportion to the risk.
+- The cap is a backstop, not a target. A lens with nothing that clears the
+  bar above reports nothing.
 
 - Respect the charter. Don't re-raise anything listed under accepted
   decisions, including findings dismissed in earlier reviews. Raise it
