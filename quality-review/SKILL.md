@@ -23,7 +23,8 @@ outside the repository are fine.
 - **Lens**: a file name in `references/lenses/` without `.md`, several
   separated by commas, or `all`. If a named lens doesn't exist, list the
   ones that do and stop. `security` and `correctness` are accepted too: they
-  bring in the companion reviews (step 1b).
+  bring in the companion reviews (step 1b), at either depth. They combine
+  with `all`: `all,correctness` runs every lens plus `/code-review`.
 - **Stage**: `plan`, `change` or `audit`. If it's missing, infer it and say
   so in one line: a plan file, plan mode plan, issue or design doc → `plan`;
   a PR number, a branch, or a non-empty diff against the default branch →

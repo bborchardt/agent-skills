@@ -58,6 +58,7 @@ the tool to run.
 ```
 /quality-review complexity plan docs/plans/export-formats.md
 /quality-review all change 142
+/quality-review all,correctness change 142
 /quality-review human-interface audit
 /quality-review all audit src/cli
 ```
