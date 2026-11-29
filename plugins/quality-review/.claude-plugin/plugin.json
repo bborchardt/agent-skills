@@ -1,6 +1,5 @@
 {
   "name": "quality-review",
-  "version": "0.1.0",
   "description": "Advisory review of a plan, change or repository through quality lenses that bug and security reviews don't cover: complexity, architecture, human interfaces, tests, performance, documentation and operability.",
   "author": {
     "name": "bborchardt"
