@@ -1,0 +1,16 @@
+{
+  "name": "bborchardt-skills",
+  "owner": {
+    "name": "bborchardt"
+  },
+  "metadata": {
+    "description": "Agent skills by bborchardt"
+  },
+  "plugins": [
+    {
+      "name": "quality-review",
+      "source": "./plugins/quality-review",
+      "description": "Advisory review of a plan, change or repository through quality lenses that bug and security reviews don't cover: complexity, architecture, human interfaces, tests, performance, documentation and operability."
+    }
+  ]
+}

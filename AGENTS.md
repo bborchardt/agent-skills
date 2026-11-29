@@ -1,8 +1,15 @@
 # Skills
 
-Claude Code skills, one per directory. Each is installed by linking its
-directory into `~/.claude/skills/`, e.g.
-`ln -s ~/source/skills/quality-review ~/.claude/skills/quality-review`.
+Agent skills, packaged as Claude Code plugins. `.claude-plugin/marketplace.json`
+lists the plugins. Each lives in `plugins/<plugin>/`, with its manifest in
+`.claude-plugin/plugin.json` and its skills in `skills/<skill>/SKILL.md`.
+A new skill gets its own plugin, added to the marketplace, unless it belongs
+with an existing one. Bump a plugin's `version` when its behavior changes,
+so installed copies update.
+
+For development, link a skill folder into `~/.claude/skills/`, e.g.
+`ln -s "$PWD/plugins/quality-review/skills/quality-review" ~/.claude/skills/quality-review`,
+and don't install the same plugin too.
 
 ## Principles for changing these skills
 

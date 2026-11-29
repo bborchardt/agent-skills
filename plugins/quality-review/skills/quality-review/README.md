@@ -126,11 +126,9 @@ improvements). Reply with what you want:
 - "fix X1–X3": start fixing. That's a separate task, and you can check the
   fix with a change review.
 
-To install, link this directory into your skills folder:
-
-```
-ln -s ~/source/skills/quality-review ~/.claude/skills/quality-review
-```
+To install, see the [repository README](../../../../README.md): either the
+plugin (`/quality-review:quality-review`) or a linked folder
+(`/quality-review`).
 
 ## How it fits together
 
